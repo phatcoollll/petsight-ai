@@ -9,3 +9,5 @@ data/*.db-*
 export/
 # Dự án riêng tải về để tham khảo, không thuộc PetSight
 free-gemini-api/
+# Tệp khóa OAuth tải từ Google Cloud
+client_secret*.json

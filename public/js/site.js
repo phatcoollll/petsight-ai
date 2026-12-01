@@ -24,7 +24,9 @@ const ERRORS = {
   not_found: 'Không tìm thấy mục này. Có thể nó đã bị xóa.',
   csrf: 'Trang đã mở quá lâu. Hãy tải lại trang rồi thử lại.',
   forbidden: 'Yêu cầu bị chặn vì không đến từ trang PetSight. Hãy tải lại trang rồi thử lại.',
-  login_locked: 'Đăng nhập sai quá nhiều lần. Hãy thử lại sau 15 phút.'
+  login_locked: 'Đăng nhập sai quá nhiều lần. Hãy thử lại sau 15 phút.',
+  use_google: 'Tài khoản này được tạo bằng Google. Hãy bấm Tiếp tục với Google để đăng nhập.',
+  invalid_confirm: 'Email xác nhận chưa đúng. Hãy gõ đúng email của tài khoản.'
 };
 export function errorMessage(code){ return ERRORS[code] || 'Có lỗi tạm thời. Hãy thử lại sau ít phút.'; }
 

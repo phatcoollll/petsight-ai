@@ -9,7 +9,15 @@ const onUnauthorized = (err)=>{ if(err && err.code === 'unauthorized'){ location
 apiGet('/api/me').then(({ user })=>{
   if(!user){ location.href = '/dang-nhap?next=/tai-khoan'; return; }
   $('whoami').textContent = (user.name ? user.name + ', ' : '') + user.email;
+  // Tài khoản chỉ dùng Google không có mật khẩu: xác nhận xóa bằng cách gõ lại email.
+  if(user.hasPassword === false){
+    noPassword = true;
+    const input = $('delPassword');
+    input.type = 'email'; input.autocomplete = 'off'; input.inputMode = 'email'; input.value = '';
+    document.querySelector('label[for="delPassword"]').textContent = 'Nhập email của bạn để xác nhận';
+  }
 }).catch(()=>{});
+let noPassword = false;
 
 $('logoutBtn').addEventListener('click', async ()=>{
   try{ await api('/api/auth/logout'); }catch(e){}
@@ -124,10 +132,10 @@ function renderImport(){
 $('deleteForm').addEventListener('submit', async e=>{
   e.preventDefault();
   const err = $('delErr'); err.classList.add('hidden');
-  const password = $('delPassword').value;
-  if(!password){ err.textContent = 'Nhập mật khẩu để xác nhận.'; err.classList.remove('hidden'); return; }
+  const value = $('delPassword').value.trim();
+  if(!value){ err.textContent = noPassword ? 'Nhập email của bạn để xác nhận.' : 'Nhập mật khẩu để xác nhận.'; err.classList.remove('hidden'); return; }
   if(!confirm('Xóa vĩnh viễn tài khoản và toàn bộ dữ liệu?')) return;
-  try{ await api('/api/me', { password }, 'DELETE'); location.href = '/'; }
+  try{ await api('/api/me', noPassword ? { confirmEmail: value } : { password: $('delPassword').value }, 'DELETE'); location.href = '/'; }
   catch(e2){ err.textContent = e2.code === 'invalid_login' ? 'Mật khẩu chưa đúng.' : errorMessage(e2.code); err.classList.remove('hidden'); }
 });
 

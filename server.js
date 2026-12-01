@@ -11,6 +11,7 @@ import { PAGES, ACCOUNT_PAGES, NOT_FOUND, SERVER_ERROR, createRenderer, sitemapX
 import { openDb } from './lib/db.js';
 import { createSessions } from './lib/auth.js';
 import { accountRouter } from './lib/account.js';
+import { googleRouter } from './lib/google.js';
 import { securityHeaders, csrf, rateLimit, logError } from './lib/security.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -85,14 +86,21 @@ app.post('/api/nutrition', aiLimit, express.json({ limit: '20kb' }), async (req,
   } catch (err) { next(err); }
 });
 
+// Chỉ cho chuyển tiếp về đường dẫn trong trang (tránh chuyển hướng mở sang trang lạ).
+const safeNext = (v) => (typeof v === 'string' && /^\/(?![/\\])[\w\-/?=&%.]*$/.test(v) ? v : '/tai-khoan');
+
+// Đăng nhập bằng Google: chỉ bật khi có đủ GOOGLE_CLIENT_ID và GOOGLE_CLIENT_SECRET (nút Google cũng chỉ hiện khi đó).
+const GOOGLE_ID = process.env.GOOGLE_CLIENT_ID, GOOGLE_SECRET = process.env.GOOGLE_CLIENT_SECRET;
+const googleOn = !!(GOOGLE_ID && GOOGLE_SECRET);
+if (googleOn) {
+  app.use('/api', googleRouter({ db, sessions, siteUrl: SITE_URL, clientId: GOOGLE_ID, clientSecret: GOOGLE_SECRET, secure: PROD, limit: rateLimit({ max: 30, windowMs: 15 * MIN }), safeNext }));
+}
 app.use('/api', accountRouter({ db, sessions, authLimit, loginFails }));
 app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
 
 // ---- Trang ----
-const render = createRenderer({ viewsDir: path.join(ROOT, 'views'), siteUrl: SITE_URL, cache: PROD });
+const render = createRenderer({ viewsDir: path.join(ROOT, 'views'), siteUrl: SITE_URL, cache: PROD, googleLogin: googleOn });
 const sendPage = (req, res, page, status = 200) => res.status(status).type('html').set('Cache-Control', 'no-cache').send(render(page, { route: req.path, user: req.user }));
-// Chỉ cho chuyển tiếp về đường dẫn trong trang (tránh chuyển hướng mở sang trang lạ).
-const safeNext = (v) => (typeof v === 'string' && /^\/(?![/\\])[\w\-/?=&%.]*$/.test(v) ? v : '/tai-khoan');
 
 app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(sitemapXml(SITE_URL)));
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /tai-khoan\nDisallow: /dang-nhap\nDisallow: /dang-ky\n\nSitemap: ${SITE_URL}/sitemap.xml\n`));
@@ -127,4 +135,7 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'server_error' });
 });
 
-app.listen(PORT, () => console.log(`PetSight AI chạy tại http://localhost:${PORT} (AI: ${ai.provider}, ${ai.model})`));
+app.listen(PORT, () => {
+  console.log(`PetSight AI chạy tại http://localhost:${PORT} (AI: ${ai.provider}, ${ai.model}; đăng nhập Google: ${googleOn ? 'bật' : 'tắt'})`);
+  if (!googleOn) console.log('Nút "Tiếp tục với Google" đang ẩn: thêm GOOGLE_CLIENT_ID và GOOGLE_CLIENT_SECRET vào .env rồi khởi động lại (xem README, mục "Đăng nhập bằng Google").');
+});

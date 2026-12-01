@@ -559,3 +559,59 @@
   .help-group .sit-ico{ width:2.4rem; height:2.4rem; border-radius:12px; }
   .help-group .sit-ico svg{ width:22px; height:22px; }
 }
+
+/* =========================================================
+   Trợ lý hỏi 3 câu ở trang /ho-tro (theo mẫu "Answer Router FAQ" của 21st.dev)
+   ========================================================= */
+@layer components{
+  .wiz-progress{ display:flex; gap:.4rem; }
+  .wiz-progress span{ flex:1; height:6px; border-radius:999px; background:var(--line); transition:background-color .2s; }
+  .wiz-progress span.on{ background:var(--brand); }
+  .wiz-q{ border:0; padding:0; margin:1rem 0 0; min-width:0; }
+  .wiz-q legend{ font-family:var(--font-serif); font-weight:600; font-size:clamp(1.3rem, 1.15rem + .5vw, 1.55rem); line-height:1.25; margin-bottom:1rem; padding:0; }
+  .wiz-q legend:focus{ outline:none; }
+  .wiz-q legend:focus-visible{ outline:2px solid var(--brand); outline-offset:4px; border-radius:4px; }
+  .wiz-choices{ display:grid; gap:.6rem; }
+  @media (min-width:640px){ .wiz-choices{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  /* Mỗi lựa chọn là một ô bấm được; nút radio thật vẫn nhận bàn phím và trình đọc màn hình */
+  .wiz-choice{ position:relative; display:flex; align-items:flex-start; gap:.75rem; padding:.85rem 1rem; border:1.5px solid var(--line); border-radius:14px; background:var(--surface); cursor:pointer; transition:border-color .15s, background-color .15s; }
+  .wiz-choice:hover{ border-color:var(--brand); }
+  .wiz-choice input{ appearance:none; flex-shrink:0; width:1.15rem; height:1.15rem; margin-top:.2rem; border:2px solid var(--ink-soft); border-radius:999px; background:var(--surface); display:grid; place-content:center; }
+  .wiz-choice input::before{ content:""; width:.55rem; height:.55rem; border-radius:999px; background:var(--brand); transform:scale(0); transition:transform .12s; }
+  .wiz-choice input:checked{ border-color:var(--brand); }
+  .wiz-choice input:checked::before{ transform:scale(1); }
+  .wiz-choice:has(input:checked){ border-color:var(--brand); background:var(--brand-soft); }
+  .wiz-choice:has(input:focus-visible){ outline:2px solid var(--brand); outline-offset:2px; }
+  .wiz-choice b{ display:block; font-weight:600; }
+  .wiz-choice small{ display:block; font-size:.875rem; color:var(--ink-soft); margin-top:.1rem; }
+  .wiz-flags{ margin:0 0 1rem; padding:.9rem 1rem .9rem 2.1rem; list-style:disc; border-radius:14px; background:var(--danger-soft); color:var(--ink); }
+  .wiz-flags li{ margin:.2rem 0; }
+  .wiz-flags li::marker{ color:var(--danger); }
+  .wiz-actions{ display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.6rem; margin-top:1.5rem; }
+  #wizErr{ margin-top:.9rem; }
+
+  /* Kết quả */
+  .wiz-result{ margin-top:1.5rem; padding-top:1.5rem; border-top:1px solid var(--line); }
+  .wiz-result:focus{ outline:none; }
+  .wiz-result .urgent{ border-radius:18px; }
+  .wiz-badge{ display:inline-block; font-size:.875rem; font-weight:600; padding:.25rem .75rem; border-radius:999px; }
+  .wiz-badge.watch{ background:var(--amber-soft); color:var(--amber); }
+  .wiz-badge.neutral{ background:var(--brand-soft); color:var(--brand); }
+  .wiz-result-title{ font-family:var(--font-serif); font-weight:600; font-size:clamp(1.4rem, 1.2rem + .7vw, 1.75rem); line-height:1.2; margin:.75rem 0 1rem; }
+  .wiz-result-sub{ font-family:var(--font-serif); font-weight:600; font-size:1.2rem; margin:1.5rem 0 .75rem; }
+  .wiz-result .sit-body{ padding-bottom:1.25rem; }
+  .wiz-unsure{ border-radius:14px; padding:1rem 1.1rem; margin-bottom:1rem; background:var(--amber-soft); color:var(--ink); border-left:4px solid var(--amber); }
+  .wiz-note{ margin-top:1rem; font-size:.9375rem; padding:.75rem 1rem; border-radius:12px; background:var(--brand-soft); }
+
+  /* Cột bên: mèo + bong bóng tóm tắt lựa chọn */
+  .wiz-side{ position:relative; display:flex; flex-direction:column; align-items:center; padding-top:1.75rem; }
+  .wiz-pet{ width:150px; height:auto; overflow:visible; }
+  .wiz-bubble{ position:relative; width:100%; margin-top:1.25rem; background:var(--surface); border-radius:16px; padding:1rem 1.1rem; box-shadow:0 10px 24px -18px rgba(20,40,30,.6); }
+  .wiz-bubble::before{ content:""; position:absolute; top:-9px; left:50%; width:18px; height:18px; background:var(--surface); transform:translateX(-50%) rotate(45deg); border-radius:3px; }
+  .wiz-bubble-label{ font-size:.8125rem; font-weight:600; color:var(--ink-soft); }
+  #wizSummary{ display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.5rem; }
+  #wizSummary li{ font-size:.9375rem; font-weight:500; padding:.2rem .7rem; border-radius:999px; background:var(--brand-soft); color:var(--brand); }
+  #wizSummary li.ink-soft{ background:none; padding:0; font-weight:400; color:var(--ink-soft); }
+  .wiz-side .text-sm{ align-self:stretch; }
+  @media (max-width:1023px){ .wiz-side{ flex-direction:row; flex-wrap:wrap; align-items:center; gap:1rem; padding-top:1.25rem; } .wiz-pet{ width:90px; } .wiz-bubble{ flex:1; margin-top:0; min-width:12rem; } .wiz-bubble::before{ display:none; } }
+}

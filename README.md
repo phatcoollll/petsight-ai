@@ -61,3 +61,16 @@ Triển khai: `npm start` (tự build CSS rút gọn rồi chạy server). Đặ
 3. Chờ bản dựng xong, mở địa chỉ `https://<tên>.onrender.com`.
 
 Lưu ý gói miễn phí: dịch vụ ngủ sau khoảng 15 phút không ai truy cập (lần mở đầu tiên chờ khoảng một phút), và ổ đĩa không lâu dài nên tài khoản, báo cáo đã lưu trong `data/petsight.db` mất khi dịch vụ khởi động lại hoặc đăng bản mới. Muốn giữ dữ liệu: gắn một Persistent Disk (gói trả phí) rồi đặt `DB_FILE` trỏ vào ổ đó.
+
+## Đăng nhập bằng Google
+
+Không bắt buộc. Khi có đủ `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET`, trang đăng nhập và đăng ký hiện nút "Tiếp tục với Google"; thiếu một trong hai thì nút ẩn và đường dẫn `/api/auth/google` không tồn tại. Luồng chạy ở server (`lib/google.js`): mã ủy quyền có PKCE và `state`, server tự đổi mã lấy `id_token` rồi kiểm nơi phát hành, ứng dụng nhận, hạn dùng và email đã xác minh. Không cần thư viện ngoài.
+
+1. Vào [Google Cloud Console](https://console.cloud.google.com/), tạo hoặc chọn một project.
+2. **APIs & Services → OAuth consent screen**: chọn External, điền tên ứng dụng (PetSight AI), email hỗ trợ; quyền chỉ cần `openid`, `email`, `profile`. Khi chưa bấm Publish app, chỉ các email trong danh sách Test users đăng nhập được.
+3. **APIs & Services → Credentials → Create credentials → OAuth client ID**, loại **Web application**. Ở **Authorized redirect URIs** thêm:
+   - `http://localhost:3000/api/auth/google/callback` (chạy trên máy)
+   - `https://<tên>.onrender.com/api/auth/google/callback` (trên Render; đổi theo `SITE_URL` nếu dùng tên miền riêng)
+4. Chép Client ID và Client secret vào `.env` (trên máy) hoặc vào Environment của dịch vụ trên Render, với tên `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET`, rồi khởi động lại server.
+
+Cách ghép tài khoản: lần đầu đăng nhập bằng Google, nếu đã có tài khoản cùng email thì Google được liên kết vào tài khoản đó (Google đã xác minh email); nếu chưa có thì tạo tài khoản mới không mật khẩu (`password_hash` rỗng, `google_sub` lưu mã tài khoản Google). Tài khoản không mật khẩu xác nhận xóa tài khoản bằng cách gõ lại email.

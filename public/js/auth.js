@@ -5,10 +5,19 @@ const mode = form.dataset.mode; // login | register
 const params = new URLSearchParams(location.search);
 // Chỉ chuyển tiếp về đường dẫn trong trang.
 const next = (()=>{ const n = params.get('next') || ''; return /^\/(?![/\\])/.test(n) ? n : '/tai-khoan'; })();
-document.querySelectorAll('[data-keep-next]').forEach(a=>{ if(params.get('next')) a.href += '?next=' + encodeURIComponent(next); });
+document.querySelectorAll('[data-keep-next], [data-google]').forEach(a=>{ if(params.get('next')) a.href += '?next=' + encodeURIComponent(next); });
 
 const $ = (id)=>document.getElementById(id);
 const formErr = $('formErr');
+
+// Quay về từ Google mà chưa đăng nhập được: máy chủ chuyển sang /dang-nhap?loi=...
+const GOOGLE_ERRORS = {
+  'google': 'Chưa đăng nhập được bằng Google. Hãy thử lại, hoặc dùng email và mật khẩu.',
+  'google-huy': 'Bạn đã hủy đăng nhập bằng Google.',
+  'google-het-han': 'Phiên đăng nhập bằng Google đã hết hạn. Hãy bấm lại nút Tiếp tục với Google.',
+  'google-email': 'Email của tài khoản Google này chưa được xác minh nên chưa dùng để đăng nhập được.',
+};
+if(GOOGLE_ERRORS[params.get('loi')]){ formErr.textContent = GOOGLE_ERRORS[params.get('loi')]; formErr.classList.remove('hidden'); }
 function fieldErr(id, msg){
   const p = $(id + 'Err'), input = $(id);
   p.textContent = msg || ''; p.classList.toggle('hidden', !msg);
