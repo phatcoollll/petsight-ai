@@ -73,12 +73,17 @@ window.addEventListener('hashchange', ()=>openSituation(decodeURIComponent(locat
 const wiz = $('tro-ly');
 if(wiz){
   wiz.hidden = false;
-  const form = $('wizForm'), steps = [...form.querySelectorAll('.wiz-q')], bars = [...form.querySelectorAll('.wiz-progress span')];
+  const form = $('wizForm'), allSteps = [...form.querySelectorAll('.wiz-q')], progress = form.querySelector('.wiz-progress');
   const back = $('wizBack'), next = $('wizNext'), err = $('wizErr'), result = $('wizResult'), summary = $('wizSummary');
   const otherBox = $('wizOtherBox'), otherInput = $('wizOther');
+  const speciesBox = $('wizSpeciesBox'), speciesInput = $('wizSpecies'), side = wiz.querySelector('.wiz-side');
+  // Thứ tự trong khung "Bạn đã chọn"; câu "Bé là con gì?" gộp vào ô loài nên không đứng riêng.
   const FIELDS = ['loai', 'dau-hieu', 'nguy-hiem'];
-  // Câu 2 chọn được nhiều dấu hiệu nên có lời nhắc riêng
-  const ERRORS = ['Hãy chọn một câu trả lời để tiếp tục.', 'Hãy chọn ít nhất một dấu hiệu để tiếp tục.', 'Hãy chọn một câu trả lời để tiếp tục.'];
+  // Câu dấu hiệu chọn được nhiều nên có lời nhắc riêng
+  const ERRORS = { 'dau-hieu':'Hãy chọn ít nhất một dấu hiệu để tiếp tục.' };
+  const ERROR_ONE = 'Hãy chọn một câu trả lời để tiếp tục.';
+  // Tên gọi trong câu (chữ thường) cho từng con ở câu "Bé là con gì?"
+  const ANIMAL = { tho:'thỏ', chim:'chim', chuot:'chuột cảnh', 'bo-sat':'bò sát' };
   let step = 0;
 
   const checked = (name)=>[...form.querySelectorAll('input[name="' + name + '"]:checked')];
@@ -86,22 +91,38 @@ if(wiz){
   const value = (name)=>values(name)[0] || '';
   const labelOf = (input)=>input.closest('label').querySelector('b').textContent;
   const otherText = ()=>otherBox.hidden ? '' : otherInput.value.trim().replace(/\s+/g, ' ');
+  // Loài khác: người dùng tự gõ tên loài (chỉ dùng trên trang, không gửi đi đâu)
+  const speciesText = ()=>speciesBox.hidden ? '' : speciesInput.value.trim().replace(/\s+/g, ' ');
   const shorten = (s, n)=>s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s;
+  const capital = (s)=>s.charAt(0).toUpperCase() + s.slice(1);
+  // Tên con vật khi chọn "Loài khác": theo câu "Bé là con gì?", hoặc tên tự gõ nếu chọn "Con khác"
+  const animalName = ()=>{
+    if(value('loai') !== 'khac') return '';
+    const con = value('con');
+    return con === 'khac' ? speciesText() : (ANIMAL[con] || '');
+  };
+  // Các câu đang áp dụng: câu "Bé là con gì?" chỉ có khi câu 1 chọn "Loài khác"
+  const steps = ()=>allSteps.filter(s=>!s.dataset.only || s.dataset.only === value('loai'));
 
   function showStep(i, { focus } = {}){
+    const list = steps();
     step = i;
-    steps.forEach((s, k)=>{ s.hidden = k !== i; });
-    bars.forEach((b, k)=>b.classList.toggle('on', k <= i));
-    $('wizStep').textContent = 'Bước ' + (i + 1) + '/' + steps.length;
+    allSteps.forEach(s=>{ s.hidden = s !== list[i]; });
+    if(progress.children.length !== list.length) progress.innerHTML = list.map(()=>'<span></span>').join('');
+    [...progress.children].forEach((b, k)=>b.classList.toggle('on', k <= i));
+    $('wizStep').textContent = 'Bước ' + (i + 1) + '/' + list.length;
+    $('wizTitle').textContent = 'Trả lời ' + list.length + ' câu, xem nên làm gì';
     back.hidden = i === 0;
-    next.textContent = i === steps.length - 1 ? 'Xem hướng dẫn' : 'Tiếp tục';
+    next.textContent = i === list.length - 1 ? 'Xem hướng dẫn' : 'Tiếp tục';
     err.hidden = true;
-    err.textContent = ERRORS[i];
-    if(focus) steps[i].querySelector('legend').focus();
+    err.textContent = ERRORS[list[i].dataset.field] || ERROR_ONE;
+    if(focus) list[i].querySelector('legend').focus();
   }
   function renderSummary(){
     const items = FIELDS.flatMap(name=>checked(name).map(i=>
-      i.value === 'khac' && name === 'dau-hieu' && otherText() ? 'Khác: ' + shorten(otherText(), 40) : labelOf(i)));
+      i.value === 'khac' && name === 'dau-hieu' && otherText() ? 'Khác: ' + shorten(otherText(), 40)
+      : i.value === 'khac' && name === 'loai' && animalName() ? capital(shorten(animalName(), 30))
+      : labelOf(i)));
     summary.innerHTML = '';
     if(!items.length){ const li = document.createElement('li'); li.className = 'ink-soft'; li.textContent = 'Chưa chọn gì'; summary.append(li); return; }
     items.forEach(t=>{ const li = document.createElement('li'); li.textContent = t; summary.append(li); });
@@ -109,14 +130,19 @@ if(wiz){
   form.addEventListener('change', ()=>{
     err.hidden = true;
     otherBox.hidden = !values('dau-hieu').includes('khac');
+    speciesBox.hidden = value('con') !== 'khac';
+    side.dataset.pet = value('loai'); // đổi hình bên cạnh: chó, mèo hoặc dấu hỏi
     renderSummary();
+    showStep(step); // số câu có thể đổi (thêm/bớt câu "Bé là con gì?")
   });
   otherInput.addEventListener('input', renderSummary);
+  speciesInput.addEventListener('input', renderSummary);
   back.addEventListener('click', ()=>showStep(step - 1, { focus:true }));
   form.addEventListener('submit', e=>{
     e.preventDefault();
-    if(!values(FIELDS[step]).length){ err.hidden = false; steps[step].querySelector('input').focus(); return; }
-    if(step < steps.length - 1) showStep(step + 1, { focus:true });
+    const list = steps(), cur = list[step];
+    if(!values(cur.dataset.field).length){ err.hidden = false; cur.querySelector('input').focus(); return; }
+    if(step < list.length - 1) showStep(step + 1, { focus:true });
     else showResult();
   });
 
@@ -125,6 +151,13 @@ if(wiz){
     'meo:bo-an': 'Với mèo: bỏ ăn quá 24 giờ đã cần đi khám, vì mèo nhịn lâu dễ bị bệnh gan.',
     'meo:non-tieu-chay': 'Với mèo: không để bé nhịn ăn lâu.',
     'meo:ngo-doc': 'Với mèo: hoa ly, kể cả phấn hoa, cực độc.',
+  };
+  // Lưu ý ngắn cho từng con ở câu "Bé là con gì?" (luôn kèm lời khuyên hỏi bác sĩ thú y)
+  const ANIMAL_NOTES = {
+    tho: 'Với thỏ: bỏ ăn hoặc không đi phân quá 12 giờ là tình huống cần đi khám ngay, vì đường ruột của thỏ có thể ngừng hoạt động.',
+    chim: 'Với chim: chim thường giấu bệnh. Nếu bé xù lông, ngủ nhiều hoặc ngồi dưới đáy lồng, hãy đưa đi khám sớm.',
+    chuot: 'Với chuột cảnh: cơ thể nhỏ nên mất nước rất nhanh khi tiêu chảy hoặc bỏ ăn, đừng chờ lâu.',
+    'bo-sat': 'Với bò sát: nhiều vấn đề đến từ nhiệt độ và ánh sáng trong chuồng. Kiểm tra đèn sưởi, đèn UVB và hỏi bác sĩ thú y có khám bò sát.',
   };
   const PHOTO_HELPS = ['ngua-da', 'mat', 'vet-thuong'];
 
@@ -202,11 +235,16 @@ if(wiz){
       result.append(row);
     }
     const notes = syms.map(s=>NOTES[loai + ':' + s]).filter(Boolean);
-    if(loai === 'khac') notes.push('Hướng dẫn này viết cho chó và mèo. Với chim và các loài khác, nên hỏi bác sĩ thú y sớm hơn.');
+    if(loai === 'khac'){
+      const who = animalName() ? animalName().toLowerCase() : 'các loài khác';
+      notes.push('Hướng dẫn này viết cho chó và mèo. Với ' + who + ', nên hỏi bác sĩ thú y sớm hơn, tốt nhất là nơi có khám thú cưng đặc biệt (thú ngoại lai).');
+      if(ANIMAL_NOTES[value('con')]) notes.push(ANIMAL_NOTES[value('con')]);
+    }
     notes.forEach(n=>result.append(el('p', 'wiz-note', n)));
     const again = el('button', 'btn btn-quiet btn-sm mt-6', 'Hỏi lại từ đầu');
     again.type = 'button';
-    again.addEventListener('click', ()=>{ form.reset(); otherBox.hidden = true; renderSummary(); result.hidden = true; form.hidden = false; showStep(0, { focus:true }); });
+    again.addEventListener('click', ()=>{ form.reset(); otherBox.hidden = true; speciesBox.hidden = true; side.dataset.pet = ''; renderSummary(); result.hidden = true; form.hidden = false; showStep(0, { focus:true }); });
+    // (form.reset() bỏ chọn "Loài khác" nên câu "Bé là con gì?" cũng tự biến mất khỏi danh sách câu hỏi)
     result.append(again);
     form.hidden = true;
     result.hidden = false;

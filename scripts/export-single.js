@@ -94,8 +94,12 @@ function bundle(entries) {
       .replace(/^import\s+['"]\.\/[\w-]+\.js['"];?/gm, '')
       .replace(/^export\s+(async\s+function|function|const|let)\s+([\w$]+)/gm, (_, kw, id) => { exportsList.push(id); return `${kw} ${id}`; })
       .replace(/history\.replaceState\([^;]*\);?/g, 'void 0; /* bản một file: không đổi địa chỉ */')
-      .replace(/(['"])\/(chan-doan|suc-khoe|kien-thuc|dang-nhap|dang-ky|tai-khoan|gioi-thieu|lien-he|quyen-rieng-tu|dieu-khoan)(?=[?#'"/])/g, '$1#$2');
+      .replace(/(['"])\/(chan-doan|suc-khoe|kien-thuc|dang-nhap|dang-ky|tai-khoan|gioi-thieu|lien-he|quyen-rieng-tu|dieu-khoan)(?=[?#'"/])/g, '$1#$2')
+      // Ảnh minh họa giống: lấy từ bảng ảnh nhúng sẵn (data URI) thay cho /img/giong/<tên>.webp
+      // ví dụ: 'src="/img/giong/' + b.img + '.webp"'  →  'src="' + __IMG(b.img) + '"'
+      .replace(/\/img\/giong\/(['"])\s*\+\s*([\w.]+)\s*\+\s*\1\.webp/g, '$1 + __IMG($2) + $1');
     if (/^\s*(import|export)\s/m.test(code)) throw new Error(`Chưa gộp được cú pháp import/export trong ${name}.js`);
+    if (/['"]\/img\//.test(code)) throw new Error(`Còn đường dẫn /img/ chưa nhúng trong ${name}.js`);
     return `__m[${JSON.stringify(name)}] = (function(){ 'use strict';\n${code}\nreturn { ${exportsList.join(', ')} };\n})();`;
   }).join('\n');
 }
@@ -120,6 +124,10 @@ const sections = SECTIONS.map(([id, pg, route]) => {
 }).join('\n');
 body = body.slice(0, mainA) + '\n' + sections + '\n' + body.slice(mainB);
 body = body.replace(/href="(\/(?!\/)[^"]*)"/g, (_, p) => `href="${toHash(p)}"`);
+// Ảnh (logo, ảnh giống) nhúng thẳng vào trang dạng data URI
+const imgData = (rel) => 'data:image/webp;base64,' + fs.readFileSync(path.join(PUB, 'img', rel)).toString('base64');
+body = body.replace(/src="\/img\/([\w\/.-]+\.webp)"/g, (_, p) => `src="${imgData(p)}"`);
+const BREED_IMGS = Object.fromEntries(fs.readdirSync(path.join(PUB, 'img', 'giong')).filter((f) => f.endsWith('.webp')).map((f) => [f.slice(0, -5), imgData('giong/' + f)]));
 
 const css = fs.readFileSync(path.join(PUB, 'build.css'), 'utf8').replace(/url\((\/fonts\/[^)]+\.woff2)\)/g, (_, p) =>
   'url(data:font/woff2;base64,' + fs.readFileSync(path.join(PUB, p)).toString('base64') + ')');
@@ -180,7 +188,7 @@ const router = `
   route();
 })();`;
 
-const doc = `<title>PetSight AI</title>
+const doc = `<title>Happy Tails</title>
 <script>${fs.readFileSync(path.join(PUB, 'js', 'theme.js'), 'utf8')}</script>
 <style>${css}
 .site-header{ top:env(safe-area-inset-top, 0px); }</style>
@@ -188,6 +196,8 @@ ${body.trim()}
 <script>
 (function(){
 var __m = {};
+var __IMGS = ${JSON.stringify(BREED_IMGS)};
+function __IMG(s){ return __IMGS[s] || ''; }
 // Không có máy chủ PetSight. Thay các API bằng xử lý ngay trong trang:
 // - /api/energy: cùng công thức với lib/nutrition.js.
 // - /api/analyze, /api/nutrition: hỏi Claude qua khả năng "sample" của artifact, dùng đúng prompt, lược đồ

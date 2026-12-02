@@ -36,6 +36,7 @@ function rewriteJs(src) {
   return src
     .replace(ROUTES_RE, (_, q, r) => q + ROUTE_FILE['/' + r])
     .replace(/(location\.href\s*=\s*)(['"])\/\2/g, '$1$2index.html$2')
+    .replace(/(['"])\/img\//g, '$1img/') // ảnh minh họa giống, logo
     .replace(/history\.replaceState\(/g, '__rs(');
 }
 function bundle(entry) {
@@ -102,7 +103,7 @@ for (const [page, route, file] of jobs) {
     .replace(/<link rel="canonical"[^>]*>\n?/, '')
     .replace(/<meta property="og:(url|image)[^>]*>\n?/g, '')
     .replace(/<link rel="preload"[^>]*>\n?/g, '')
-    .replace(/(href|src)="\/(build\.css|favicon\.svg|favicon-32\.png|apple-touch-icon\.png|js\/theme\.js)"/g, '$1="$2"')
+    .replace(/(href|src)="\/(build\.css|favicon\.svg|favicon-32\.png|apple-touch-icon\.png|js\/theme\.js|img\/[\w\/.-]+)"/g, '$1="$2"')
     .replace(/<script type="module" src="\/js\/([\w-]+)\.js"><\/script>/, (_, name) => {
       fs.writeFileSync(path.join(OUT, 'js', name + '.js'), bundle(name));
       return `<script defer src="js/${name}.js"></script>`;
@@ -116,6 +117,7 @@ for (const [page, route, file] of jobs) {
 const css = fs.readFileSync(path.join(PUB, 'build.css'), 'utf8').replace(/url\(\/fonts\//g, 'url(fonts/');
 fs.writeFileSync(path.join(OUT, 'build.css'), css);
 fs.cpSync(path.join(PUB, 'fonts'), path.join(OUT, 'fonts'), { recursive: true });
+fs.cpSync(path.join(PUB, 'img'), path.join(OUT, 'img'), { recursive: true });
 for (const f of ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'og.png', 'js/theme.js']) fs.copyFileSync(path.join(PUB, f), path.join(OUT, f));
 
 // Kiểm tra: không còn đường dẫn tuyệt đối trỏ về máy chủ trong HTML.

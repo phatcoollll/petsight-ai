@@ -49,14 +49,17 @@ const SPECIES_GUIDE = {
 // Đặc điểm chung theo giống; mỗi bé là một cá thể riêng.
 const BREEDS = {
   dog: [
-    {name:'Golden Retriever', size:'Lớn', temperament:'Thân thiện, dễ huấn luyện, hiếu động', note:'Cần vận động nhiều, rụng lông theo mùa, thích hợp với gia đình có trẻ nhỏ.'},
-    {name:'Labrador Retriever', size:'Lớn', temperament:'Năng động, trung thành, ham ăn', note:'Dễ béo phì nếu không kiểm soát khẩu phần, rất hợp với vận động ngoài trời.'},
-    {name:'Poodle', size:'Nhỏ đến vừa', temperament:'Thông minh, nhanh nhẹn, nhạy cảm', note:'Lông cần cắt tỉa định kỳ, ít rụng lông, phù hợp cả nhà phố.'},
-    {name:'Corgi', size:'Nhỏ', temperament:'Vui vẻ, lanh lợi, hơi bướng', note:'Thân dài chân ngắn nên dễ gặp vấn đề cột sống, cần tránh nhảy cao thường xuyên.'},
+    // img: ảnh minh họa trong /img/giong/ (WebP 640x480). Giống chưa có ảnh hiện chữ cái đầu.
+    {name:'Golden Retriever', img:'golden-retriever', size:'Lớn', temperament:'Thân thiện, dễ huấn luyện, hiếu động', note:'Cần vận động nhiều, rụng lông theo mùa, thích hợp với gia đình có trẻ nhỏ.'},
+    {name:'Labrador Retriever', img:'labrador-retriever', size:'Lớn', temperament:'Năng động, trung thành, ham ăn', note:'Dễ béo phì nếu không kiểm soát khẩu phần, rất hợp với vận động ngoài trời.'},
+    {name:'Poodle Toy', img:'poodle-toy', size:'Rất nhỏ', temperament:'Thông minh, lanh lợi, quấn chủ', note:'Lông xoăn ít rụng nhưng cần cắt tỉa định kỳ; dễ gặp vấn đề răng miệng và trật khớp gối, nên chăm răng từ nhỏ.'},
+    {name:'Poodle tiêu chuẩn (Standard)', img:'poodle-tieu-chuan', size:'Lớn', temperament:'Thông minh, năng động, dễ huấn luyện', note:'Cần vận động và chải lông đều. Ngực sâu nên tránh cho ăn một bữa quá no rồi chạy nhảy mạnh ngay sau đó.'},
+    {name:'Corgi', img:'corgi', size:'Nhỏ', temperament:'Vui vẻ, lanh lợi, hơi bướng', note:'Thân dài chân ngắn nên dễ gặp vấn đề cột sống, cần tránh nhảy cao thường xuyên.'},
     {name:'Phốc sóc (Pomeranian)', size:'Nhỏ', temperament:'Tự tin, thích thể hiện, cảnh giác', note:'Răng dễ gặp vấn đề nha khoa, cần chải lông thường xuyên.'},
-    {name:'Husky Sibir', size:'Vừa đến lớn', temperament:'Độc lập, nhiều năng lượng, thích chạy', note:'Cần vận động rất nhiều, không hợp khí hậu quá nóng nếu thiếu che chắn.'},
-    {name:'Chihuahua', size:'Rất nhỏ', temperament:'Dạn dĩ, gắn bó với chủ, nhạy cảm', note:'Dễ bị lạnh, cần giữ ấm; xương khớp nhỏ nên tránh để bé nhảy từ trên cao.'},
-    {name:'Becgie Đức', size:'Lớn', temperament:'Thông minh, trung thành, cảnh giác cao', note:'Cần huấn luyện và vận động trí não thường xuyên, có thể gặp vấn đề khớp háng khi lớn tuổi.'}
+    {name:'Husky Sibir', img:'husky-sibir', size:'Vừa đến lớn', temperament:'Độc lập, nhiều năng lượng, thích chạy', note:'Cần vận động rất nhiều, không hợp khí hậu quá nóng nếu thiếu che chắn.'},
+    {name:'Chihuahua', img:'chihuahua', size:'Rất nhỏ', temperament:'Dạn dĩ, gắn bó với chủ, nhạy cảm', note:'Dễ bị lạnh, cần giữ ấm; xương khớp nhỏ nên tránh để bé nhảy từ trên cao.'},
+    {name:'Becgie Đức', img:'becgie-duc', size:'Lớn', temperament:'Thông minh, trung thành, cảnh giác cao', note:'Cần huấn luyện và vận động trí não thường xuyên, có thể gặp vấn đề khớp háng khi lớn tuổi.'},
+    {name:'Chó ta (chó cỏ)', img:'cho-ta', size:'Vừa', temperament:'Lanh lợi, cảnh giác, trung thành', note:'Thích nghi tốt với khí hậu Việt Nam, sức khỏe nhìn chung bền; vẫn cần tiêm phòng dại và tẩy giun đầy đủ.'}
   ],
   cat: [
     {name:'Mèo Anh lông ngắn', size:'Vừa', temperament:'Điềm tĩnh, độc lập, ít đòi hỏi', note:'Dễ tăng cân nếu ít vận động, lông ngắn nên khá dễ chăm.'},
@@ -99,7 +102,11 @@ function renderBreeds(){
   count.textContent = term ? (list.length ? 'Tìm thấy ' + list.length + ' giống.' : 'Không có kết quả.') : all.length + ' giống phổ biến.';
   if(!list.length) return '<div class="panel"><p class="font-semibold">Chưa có giống "' + esc(term) + '" trong danh sách.</p><p class="ink-soft mt-1">Thử tên khác, hoặc chuyển sang ' + (species === 'dog' ? 'Mèo' : 'Chó') + ' ở trên.</p></div>';
   return '<div class="k-grid">' + list.map((b,i)=>
-    '<article class="panel breed-card ' + tint(i) + '"><span class="breed-badge" aria-hidden="true">' + esc(b.name.charAt(0)) + '</span><h2 class="serif text-xl font-semibold">' + esc(b.name) + '</h2>'
+    '<article class="panel breed-card ' + tint(i) + '">'
+    + (b.img
+      ? '<img class="breed-photo" src="/img/giong/' + b.img + '.webp" width="640" height="480" loading="lazy" decoding="async" alt="Ảnh minh họa giống ' + esc(b.name) + '">'
+      : '<span class="breed-badge" aria-hidden="true">' + esc(b.name.charAt(0)) + '</span>')
+    + '<h2 class="serif text-xl font-semibold">' + esc(b.name) + '</h2>'
     + '<dl><dt class="ink-soft">Kích cỡ</dt><dd>' + esc(b.size) + '</dd><dt class="ink-soft">Tính cách</dt><dd>' + esc(b.temperament) + '</dd></dl>'
     + '<p class="ink-soft mt-2">' + esc(b.note) + '</p></article>').join('') + '</div>';
 }

@@ -20,7 +20,7 @@
         <div class="wiz-progress" aria-hidden="true"><span></span><span></span><span></span></div>
         <p id="wizStep" class="text-sm ink-soft mt-2" aria-live="polite">Bước 1/3</p>
 
-        <fieldset class="wiz-q" data-step="1">
+        <fieldset class="wiz-q" data-step="1" data-field="loai">
           <legend tabindex="-1">Bé là chó hay mèo?</legend>
           <div class="wiz-choices">
             <label class="wiz-choice"><input type="radio" name="loai" value="cho"><span><b>Chó</b></span></label>
@@ -29,7 +29,23 @@
           </div>
         </fieldset>
 
-        <fieldset class="wiz-q" data-step="2" aria-describedby="wizMulti" hidden>
+        <!-- Câu hỏi thêm, chỉ hiện khi câu 1 chọn "Loài khác" -->
+        <fieldset class="wiz-q" data-step="1b" data-field="con" data-only="khac" hidden>
+          <legend tabindex="-1">Bé là con gì?</legend>
+          <div class="wiz-choices">
+            <label class="wiz-choice"><input type="radio" name="con" value="tho"><span><b>Thỏ</b><small>Thỏ cảnh, thỏ lùn</small></span></label>
+            <label class="wiz-choice"><input type="radio" name="con" value="chim"><span><b>Chim</b><small>Vẹt, yến phụng, chào mào…</small></span></label>
+            <label class="wiz-choice"><input type="radio" name="con" value="chuot"><span><b>Chuột cảnh</b><small>Hamster, bọ ú, sóc bay…</small></span></label>
+            <label class="wiz-choice"><input type="radio" name="con" value="bo-sat"><span><b>Bò sát</b><small>Rùa, rắn, thằn lằn…</small></span></label>
+            <label class="wiz-choice"><input type="radio" name="con" value="khac" aria-controls="wizSpeciesBox"><span><b>Con khác</b><small>Gõ tên ở ô bên dưới</small></span></label>
+          </div>
+          <div id="wizSpeciesBox" class="mt-4" hidden>
+            <label class="label" for="wizSpecies">Bé là con gì? <span class="opt">(không bắt buộc)</span></label>
+            <input id="wizSpecies" name="con-khac" maxlength="40" autocomplete="off" placeholder="VD: nhím kiểng, sóc, gà" class="field">
+          </div>
+        </fieldset>
+
+        <fieldset class="wiz-q" data-step="2" data-field="dau-hieu" aria-describedby="wizMulti" hidden>
           <legend tabindex="-1">Bạn thấy dấu hiệu gì ở bé?</legend>
           <p id="wizMulti" class="text-sm ink-soft -mt-2 mb-4">Chọn tất cả dấu hiệu bạn thấy, được chọn nhiều.</p>
           <div class="wiz-choices">
@@ -47,7 +63,7 @@
           </div>
         </fieldset>
 
-        <fieldset class="wiz-q" data-step="3" hidden>
+        <fieldset class="wiz-q" data-step="3" data-field="nguy-hiem" hidden>
           <legend tabindex="-1">Bé có dấu hiệu nào dưới đây không?</legend>
           <ul class="wiz-flags">
             <li>Khó thở, thở há miệng, nướu hoặc lưỡi tím tái</li>
@@ -73,8 +89,11 @@
       <div id="wizResult" class="wiz-result" hidden></div>
     </div>
 
-    <aside class="wiz-side tint c-mango" aria-label="Những gì bạn đã chọn">
-      <!--pet:cat:wiz-pet-->
+    <aside class="wiz-side tint c-mango" aria-label="Những gì bạn đã chọn" data-pet="">
+      <!-- Hình đổi theo câu 1: chưa chọn hoặc Mèo = mèo, Chó = chó, Loài khác = bé thú bí ẩn có dấu hỏi -->
+      <!--pet:cat:wiz-pet is-cat-->
+      <!--pet:dog:wiz-pet is-dog-->
+      <svg class="wiz-pet is-other" viewBox="0 0 130 106" aria-hidden="true"><ellipse cx="65" cy="101" rx="32" ry="4.5" fill="#1F2F35" opacity=".08"/><path d="M36 38 31 9l25 17zM94 38l5-29-25 17z" fill="#E2AE4C"/><path d="M39 31l-2-14 11 8zM91 31l2-14-11 8z" fill="#F6D9A0"/><circle cx="65" cy="58" r="38" fill="#E2AE4C"/><circle cx="65" cy="61" r="28" fill="#FFF6E2"/><path d="M55.5 51.5a9.6 9.6 0 1 1 15.2 7.8c-3.4 2.4-5.7 4.3-5.7 8.4v1.6" fill="none" stroke="#1F2F35" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="65" cy="79" r="4" fill="#1F2F35"/><circle cx="105" cy="26" r="3" fill="#2B7A80"/><circle cx="112" cy="40" r="2" fill="#2B7A80"/></svg>
       <div class="wiz-bubble">
         <p class="wiz-bubble-label">Bạn đã chọn</p>
         <ul id="wizSummary"><li class="ink-soft">Chưa chọn gì</li></ul>

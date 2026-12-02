@@ -68,16 +68,16 @@ document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && mobileNav && 
 matchMedia('(min-width: 1024px)').addEventListener('change', e=>{ if(e.matches) setMenu(false); });
 
 // ---- Giao diện sáng / tối ----
-// Chưa chọn: theo thiết bị. Đã chọn: lưu vào trình duyệt và đặt data-theme trên <html> (theme.js áp lại khi tải trang).
+// Mặc định luôn là giao diện sáng theo màu logo (không theo cài đặt thiết bị).
+// Bấm nút mặt trăng mới sang giao diện tối; lựa chọn lưu vào trình duyệt, theme.js áp lại khi tải trang.
 const THEME_KEY = 'petsight.theme';
 const themeBtn = document.getElementById('themeBtn');
-const systemDark = matchMedia('(prefers-color-scheme: dark)');
-const isDark = ()=>{ const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : systemDark.matches; };
+const isDark = ()=>document.documentElement.getAttribute('data-theme') === 'dark';
 function syncTheme(){
   const dark = isDark();
   const label = dark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối';
   themeBtn?.setAttribute('aria-label', label); themeBtn?.setAttribute('title', label);
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute('content', dark ? '#0F1512' : '#F2F4F0'));
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute('content', dark ? '#0F181B' : '#F8F2E6'));
 }
 themeBtn?.addEventListener('click', ()=>{
   const next = isDark() ? 'light' : 'dark';
@@ -85,7 +85,6 @@ themeBtn?.addEventListener('click', ()=>{
   try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
   syncTheme();
 });
-systemDark.addEventListener('change', syncTheme);
 new MutationObserver(syncTheme).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
 syncTheme();
 
