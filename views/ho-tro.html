@@ -29,16 +29,21 @@
           </div>
         </fieldset>
 
-        <fieldset class="wiz-q" data-step="2" hidden>
+        <fieldset class="wiz-q" data-step="2" aria-describedby="wizMulti" hidden>
           <legend tabindex="-1">Bạn thấy dấu hiệu gì ở bé?</legend>
+          <p id="wizMulti" class="text-sm ink-soft -mt-2 mb-4">Chọn tất cả dấu hiệu bạn thấy, được chọn nhiều.</p>
           <div class="wiz-choices">
-            <label class="wiz-choice"><input type="radio" name="dau-hieu" value="bo-an"><span><b>Bỏ ăn, uống ít</b><small>Ăn ít hơn hẳn hoặc không ăn</small></span></label>
-            <label class="wiz-choice"><input type="radio" name="dau-hieu" value="non-tieu-chay"><span><b>Nôn hoặc tiêu chảy</b><small>Ói, phân lỏng, đi ngoài nhiều lần</small></span></label>
-            <label class="wiz-choice"><input type="radio" name="dau-hieu" value="ngua-da"><span><b>Gãi nhiều, rụng lông</b><small>Da đỏ, có mảng hói, ve, bọ chét</small></span></label>
-            <label class="wiz-choice"><input type="radio" name="dau-hieu" value="mat"><span><b>Mắt đỏ, chảy ghèn</b><small>Nheo mắt, chảy nước mắt, mắt đục</small></span></label>
-            <label class="wiz-choice"><input type="radio" name="dau-hieu" value="vet-thuong"><span><b>Bị thương, chảy máu</b><small>Vết cắn, vết cào, gãy móng</small></span></label>
-            <label class="wiz-choice"><input type="radio" name="dau-hieu" value="ngo-doc"><span><b>Nghi ăn phải thứ độc</b><small>Socola, thuốc của người, thuốc chuột…</small></span></label>
-            <label class="wiz-choice"><input type="radio" name="dau-hieu" value="khac"><span><b>Dấu hiệu khác hoặc chưa rõ</b><small>Không thấy ở danh sách trên</small></span></label>
+            <label class="wiz-choice"><input type="checkbox" name="dau-hieu" value="bo-an"><span><b>Bỏ ăn, uống ít</b><small>Ăn ít hơn hẳn hoặc không ăn</small></span></label>
+            <label class="wiz-choice"><input type="checkbox" name="dau-hieu" value="non-tieu-chay"><span><b>Nôn hoặc tiêu chảy</b><small>Ói, phân lỏng, đi ngoài nhiều lần</small></span></label>
+            <label class="wiz-choice"><input type="checkbox" name="dau-hieu" value="ngua-da"><span><b>Gãi nhiều, rụng lông</b><small>Da đỏ, có mảng hói, ve, bọ chét</small></span></label>
+            <label class="wiz-choice"><input type="checkbox" name="dau-hieu" value="mat"><span><b>Mắt đỏ, chảy ghèn</b><small>Nheo mắt, chảy nước mắt, mắt đục</small></span></label>
+            <label class="wiz-choice"><input type="checkbox" name="dau-hieu" value="vet-thuong"><span><b>Bị thương, chảy máu</b><small>Vết cắn, vết cào, gãy móng</small></span></label>
+            <label class="wiz-choice"><input type="checkbox" name="dau-hieu" value="ngo-doc"><span><b>Nghi ăn phải thứ độc</b><small>Socola, thuốc của người, thuốc chuột…</small></span></label>
+            <label class="wiz-choice"><input type="checkbox" name="dau-hieu" value="khac" aria-controls="wizOtherBox"><span><b>Dấu hiệu khác</b><small>Không có ở trên? Chọn ô này rồi tự mô tả</small></span></label>
+          </div>
+          <div id="wizOtherBox" class="mt-4" hidden>
+            <label class="label" for="wizOther">Mô tả dấu hiệu khác <span class="opt">(không bắt buộc)</span></label>
+            <input id="wizOther" name="dau-hieu-khac" maxlength="120" autocomplete="off" placeholder="VD: ho, hắt hơi, đi khập khiễng" class="field">
           </div>
         </fieldset>
 

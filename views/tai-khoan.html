@@ -24,6 +24,16 @@
       <button type="button" id="addPetBtn" class="btn btn-quiet mt-5">Thêm thú cưng</button>
       <form id="petForm" class="hidden mt-5 panel grid grid-cols-2 gap-4" novalidate aria-labelledby="petFormTitle">
         <h3 id="petFormTitle" class="t-h3 col-span-2">Thêm thú cưng</h3>
+        <div id="fPhotoField" class="pet-photo-field col-span-2">
+          <button type="button" class="pet-photo" aria-describedby="fPhotoHint"><img class="vf-photo" alt="" hidden><svg class="pp-ico" aria-hidden="true"><use href="#i-camera"/></svg><span class="sr-only">Chọn ảnh của bé</span></button>
+          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" tabindex="-1" aria-hidden="true">
+          <div class="min-w-0">
+            <p class="label mb-0">Ảnh của bé</p>
+            <p id="fPhotoHint" class="text-sm ink-soft">Bấm vào khung tròn hoặc kéo ảnh vào. Ảnh rõ mặt bé là đẹp nhất.</p>
+            <button type="button" class="link tap text-sm hidden" data-photo-clear>Bỏ ảnh</button>
+            <p class="field-err hidden" data-photo-err role="alert"></p>
+          </div>
+        </div>
         <div class="col-span-2 sm:col-span-1"><label class="label" for="fName">Tên</label><input id="fName" maxlength="60" class="field" required></div>
         <div class="col-span-2 sm:col-span-1"><label class="label" for="fSpecies">Loài</label><select id="fSpecies" class="field"><option value="dog">Chó</option><option value="cat">Mèo</option><option value="bird">Chim</option><option value="other">Khác</option></select></div>
         <div><label class="label" for="fBreed">Giống</label><input id="fBreed" maxlength="60" class="field"></div>
@@ -31,6 +41,7 @@
         <div><label class="label" for="fWeight">Cân nặng (kg)</label><input id="fWeight" type="number" min="0.1" max="150" step="0.1" inputmode="decimal" class="field"></div>
         <div><label class="label" for="fNeutered">Triệt sản</label><select id="fNeutered" class="field"><option value="yes">Đã triệt sản</option><option value="no">Chưa triệt sản</option></select></div>
         <div class="col-span-2"><label class="label" for="fAllergies">Dị ứng, vấn đề sức khỏe</label><input id="fAllergies" maxlength="300" class="field"></div>
+        <div class="col-span-2"><label class="label" for="fAbout">Bé là bé thế nào?</label><textarea id="fAbout" rows="3" maxlength="300" placeholder="VD: hiếu động, mê bóng tennis, sợ tiếng sấm" class="field"></textarea></div>
         <p id="petFormErr" class="col-span-2 hidden text-sm" style="color:var(--danger)" role="alert"></p>
         <div class="col-span-2 flex gap-2"><button type="submit" class="btn btn-primary">Lưu</button><button type="button" id="petCancel" class="btn btn-quiet">Hủy</button></div>
       </form>

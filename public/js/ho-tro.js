@@ -75,11 +75,18 @@ if(wiz){
   wiz.hidden = false;
   const form = $('wizForm'), steps = [...form.querySelectorAll('.wiz-q')], bars = [...form.querySelectorAll('.wiz-progress span')];
   const back = $('wizBack'), next = $('wizNext'), err = $('wizErr'), result = $('wizResult'), summary = $('wizSummary');
+  const otherBox = $('wizOtherBox'), otherInput = $('wizOther');
   const FIELDS = ['loai', 'dau-hieu', 'nguy-hiem'];
+  // Câu 2 chọn được nhiều dấu hiệu nên có lời nhắc riêng
+  const ERRORS = ['Hãy chọn một câu trả lời để tiếp tục.', 'Hãy chọn ít nhất một dấu hiệu để tiếp tục.', 'Hãy chọn một câu trả lời để tiếp tục.'];
   let step = 0;
 
-  const value = (name)=>(form.querySelector('input[name="' + name + '"]:checked') || {}).value || '';
-  const labelOf = (name)=>{ const i = form.querySelector('input[name="' + name + '"]:checked'); return i ? i.closest('label').querySelector('b').textContent : ''; };
+  const checked = (name)=>[...form.querySelectorAll('input[name="' + name + '"]:checked')];
+  const values = (name)=>checked(name).map(i=>i.value);
+  const value = (name)=>values(name)[0] || '';
+  const labelOf = (input)=>input.closest('label').querySelector('b').textContent;
+  const otherText = ()=>otherBox.hidden ? '' : otherInput.value.trim().replace(/\s+/g, ' ');
+  const shorten = (s, n)=>s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s;
 
   function showStep(i, { focus } = {}){
     step = i;
@@ -89,19 +96,26 @@ if(wiz){
     back.hidden = i === 0;
     next.textContent = i === steps.length - 1 ? 'Xem hướng dẫn' : 'Tiếp tục';
     err.hidden = true;
+    err.textContent = ERRORS[i];
     if(focus) steps[i].querySelector('legend').focus();
   }
   function renderSummary(){
-    const items = FIELDS.map(labelOf).filter(Boolean);
+    const items = FIELDS.flatMap(name=>checked(name).map(i=>
+      i.value === 'khac' && name === 'dau-hieu' && otherText() ? 'Khác: ' + shorten(otherText(), 40) : labelOf(i)));
     summary.innerHTML = '';
     if(!items.length){ const li = document.createElement('li'); li.className = 'ink-soft'; li.textContent = 'Chưa chọn gì'; summary.append(li); return; }
     items.forEach(t=>{ const li = document.createElement('li'); li.textContent = t; summary.append(li); });
   }
-  form.addEventListener('change', ()=>{ err.hidden = true; renderSummary(); });
+  form.addEventListener('change', ()=>{
+    err.hidden = true;
+    otherBox.hidden = !values('dau-hieu').includes('khac');
+    renderSummary();
+  });
+  otherInput.addEventListener('input', renderSummary);
   back.addEventListener('click', ()=>showStep(step - 1, { focus:true }));
   form.addEventListener('submit', e=>{
     e.preventDefault();
-    if(!value(FIELDS[step])){ err.hidden = false; steps[step].querySelector('input').focus(); return; }
+    if(!values(FIELDS[step]).length){ err.hidden = false; steps[step].querySelector('input').focus(); return; }
     if(step < steps.length - 1) showStep(step + 1, { focus:true });
     else showResult();
   });
@@ -118,29 +132,36 @@ if(wiz){
   const linkBtn = (href, text, cls)=>{ const a = el('a', 'btn ' + cls, text); a.href = href; return a; };
   const answerBody = (id)=>{ const d = document.getElementById(id); return d ? d.querySelector('.sit-body').cloneNode(true) : null; };
   const answerTitle = (id)=>{ const d = document.getElementById(id); return d ? d.querySelector('.sit-q').textContent.trim() : ''; };
+  // Dấu hiệu người dùng tự gõ: chỉ hiện lại trên trang, không gửi đi đâu
+  const described = (text)=>{ const p = el('p', 'wiz-note'); p.append('Bạn mô tả: ', el('b', '', '“' + text + '”'), '. Khi gọi phòng khám, hãy kể đúng những gì bạn đã ghi.'); return p; };
 
   function showResult(){
-    const loai = value('loai'), sym = value('dau-hieu'), danger = value('nguy-hiem');
+    const loai = value('loai'), syms = values('dau-hieu'), danger = value('nguy-hiem'), other = otherText();
+    const poison = syms.includes('ngo-doc'), hasOther = syms.includes('khac');
+    const guides = syms.filter(s=>s !== 'ngo-doc' && s !== 'khac'); // các dấu hiệu có hướng dẫn chăm sóc tại nhà
     result.innerHTML = '';
-    // Thứ tự kiểm tra như mẫu: điều khớp đầu tiên thắng, mục cuối là phương án chung.
-    if(danger === 'co' || sym === 'ngo-doc'){
+    // Thứ tự kiểm tra như mẫu: khẩn cấp thắng trước, sau đó đến các hướng dẫn, mục "khác" là phương án chung.
+    if(danger === 'co' || poison){
       const box = el('div', 'urgent');
       box.append(el('p', 'urgent-title', 'Đưa bé đến cơ sở thú y ngay bây giờ'));
-      box.append(el('p', 'mt-2', sym === 'ngo-doc' && danger !== 'co'
+      box.append(el('p', 'mt-2', poison && danger !== 'co'
         ? 'Nghi ngộ độc luôn cần đi khám, kể cả khi bé chưa có biểu hiện gì. Đừng chờ theo dõi tại nhà.'
         : 'Bé có dấu hiệu nguy hiểm. Đừng chờ theo dõi tại nhà. Nên gọi trước để phòng khám chuẩn bị.'));
-      const go = linkBtn('/suc-khoe?muc=phong-kham', 'Tìm phòng khám gần tôi', 'urgent-btn mt-5');
-      box.append(go);
+      box.append(linkBtn('/suc-khoe?muc=phong-kham', 'Tìm phòng khám gần tôi', 'urgent-btn mt-5'));
       result.append(box);
-      const body = answerBody(sym === 'ngo-doc' ? 'ngo-doc' : 'cap-cuu');
-      if(body){ if(sym === 'ngo-doc') result.append(el('h3', 'wiz-result-sub', answerTitle('ngo-doc'))); else body.classList.add('mt-6'); result.append(body); }
-    } else if(sym === 'khac'){
-      result.append(el('p', 'wiz-badge neutral', 'Chưa có hướng dẫn sẵn'));
-      result.append(el('h3', 'wiz-result-title', 'Gửi ảnh hoặc hỏi bác sĩ thú y'));
-      result.append(el('p', 'ink-soft mt-2', 'Dấu hiệu này chưa có trong các hướng dẫn. Nếu thấy được trên da, mắt, tai hoặc vết thương, hãy gửi ảnh để PetSight AI đánh giá mức độ khẩn cấp. Nếu bé mệt hơn hoặc bạn lo lắng, hãy gọi phòng khám.'));
-      const row = el('div', 'flex flex-wrap gap-2 mt-5');
-      row.append(linkBtn('/chan-doan', 'Phân tích ảnh', 'btn-primary'), linkBtn('/suc-khoe?muc=phong-kham', 'Tìm phòng khám', 'btn-quiet'), linkBtn('#tat-ca', 'Xem tất cả hướng dẫn', 'btn-quiet'));
-      result.append(row);
+      const body = answerBody(poison ? 'ngo-doc' : 'cap-cuu');
+      if(body){ if(poison) result.append(el('h3', 'wiz-result-sub', answerTitle('ngo-doc'))); else body.classList.add('mt-6'); result.append(body); }
+      // Các dấu hiệu còn lại: nhắc kể cho bác sĩ, kèm đường dẫn tới hướng dẫn của từng dấu hiệu
+      if(guides.length || hasOther){
+        result.append(el('h3', 'wiz-result-sub', 'Các dấu hiệu khác bạn đã chọn'));
+        result.append(el('p', 'ink-soft', 'Hãy kể cả những dấu hiệu này cho bác sĩ. Đi khám trước, đọc hướng dẫn sau.'));
+        if(guides.length){
+          const ul = el('ul', 'mt-3 grid gap-1.5');
+          guides.forEach(id=>{ const li = el('li'); const a = el('a', 'link', answerTitle(id)); a.href = '#' + id; li.append(a); ul.append(li); });
+          result.append(ul);
+        }
+        if(other) result.append(described(other));
+      }
     } else {
       if(danger === 'chua-ro'){
         const warn = el('div', 'wiz-unsure');
@@ -148,20 +169,44 @@ if(wiz){
         warn.append(el('p', 'mt-1', 'Mô tả cho bác sĩ những gì bạn thấy; họ sẽ nói bạn có cần đưa bé đến ngay không. Trong lúc chờ, làm theo hướng dẫn dưới đây.'));
         result.append(warn);
       }
-      result.append(el('p', 'wiz-badge watch', 'Làm gì tại nhà và khi nào cần đi khám'));
-      result.append(el('h3', 'wiz-result-title', answerTitle(sym)));
-      const body = answerBody(sym);
-      if(body) result.append(body);
-      const row = el('div', 'flex flex-wrap gap-2 mt-2');
-      if(PHOTO_HELPS.includes(sym)) row.append(linkBtn('/chan-doan', 'Gửi ảnh để đánh giá', 'btn-primary'));
-      row.append(linkBtn('/suc-khoe?muc=phong-kham', 'Tìm phòng khám', PHOTO_HELPS.includes(sym) ? 'btn-quiet' : 'btn-primary'));
+      if(guides.length){
+        result.append(el('p', 'wiz-badge watch', 'Làm gì tại nhà và khi nào cần đi khám'));
+        if(guides.length === 1){
+          result.append(el('h3', 'wiz-result-title', answerTitle(guides[0])));
+          const body = answerBody(guides[0]);
+          if(body) result.append(body);
+        } else {
+          result.append(el('h3', 'wiz-result-title', 'Hướng dẫn cho ' + guides.length + ' dấu hiệu bạn chọn'));
+          result.append(el('p', 'wiz-note', 'Bé có nhiều dấu hiệu cùng lúc. Nếu các dấu hiệu kéo dài hoặc nặng hơn, hãy gọi phòng khám sớm, đừng chỉ theo dõi tại nhà.'));
+          guides.forEach(id=>{
+            result.append(el('h3', 'wiz-result-sub', answerTitle(id)));
+            const body = answerBody(id);
+            if(body) result.append(body);
+          });
+        }
+      }
+      if(hasOther){
+        if(guides.length) result.append(el('h3', 'wiz-result-sub', 'Dấu hiệu khác'));
+        else {
+          result.append(el('p', 'wiz-badge neutral', 'Chưa có hướng dẫn sẵn'));
+          result.append(el('h3', 'wiz-result-title', 'Gửi ảnh hoặc hỏi bác sĩ thú y'));
+        }
+        if(other) result.append(described(other));
+        result.append(el('p', 'ink-soft mt-2', 'Dấu hiệu này chưa có trong các hướng dẫn. Nếu thấy được trên da, mắt, tai hoặc vết thương, hãy gửi ảnh để PetSight AI đánh giá mức độ khẩn cấp. Nếu bé mệt hơn hoặc bạn lo lắng, hãy gọi phòng khám.'));
+      }
+      const photo = hasOther || guides.some(s=>PHOTO_HELPS.includes(s));
+      const row = el('div', 'flex flex-wrap gap-2 ' + (hasOther ? 'mt-5' : 'mt-2'));
+      if(photo) row.append(linkBtn('/chan-doan', hasOther && !guides.length ? 'Phân tích ảnh' : 'Gửi ảnh để đánh giá', 'btn-primary'));
+      row.append(linkBtn('/suc-khoe?muc=phong-kham', 'Tìm phòng khám', photo ? 'btn-quiet' : 'btn-primary'));
+      if(hasOther && !guides.length) row.append(linkBtn('#tat-ca', 'Xem tất cả hướng dẫn', 'btn-quiet'));
       result.append(row);
     }
-    const note = NOTES[loai + ':' + sym] || (loai === 'khac' ? 'Hướng dẫn này viết cho chó và mèo. Với chim và các loài khác, nên hỏi bác sĩ thú y sớm hơn.' : '');
-    if(note) result.append(el('p', 'wiz-note', note));
+    const notes = syms.map(s=>NOTES[loai + ':' + s]).filter(Boolean);
+    if(loai === 'khac') notes.push('Hướng dẫn này viết cho chó và mèo. Với chim và các loài khác, nên hỏi bác sĩ thú y sớm hơn.');
+    notes.forEach(n=>result.append(el('p', 'wiz-note', n)));
     const again = el('button', 'btn btn-quiet btn-sm mt-6', 'Hỏi lại từ đầu');
     again.type = 'button';
-    again.addEventListener('click', ()=>{ form.reset(); renderSummary(); result.hidden = true; form.hidden = false; showStep(0, { focus:true }); });
+    again.addEventListener('click', ()=>{ form.reset(); otherBox.hidden = true; renderSummary(); result.hidden = true; form.hidden = false; showStep(0, { focus:true }); });
     result.append(again);
     form.hidden = true;
     result.hidden = false;

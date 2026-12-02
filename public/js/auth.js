@@ -39,7 +39,8 @@ form.addEventListener('submit', async e=>{
   try{
     await api(mode === 'login' ? '/api/auth/login' : '/api/auth/register',
       mode === 'login' ? { email, password } : { email, password, name: $('name').value.trim() });
-    location.replace(next);
+    // Tài khoản mới: qua trang chào mừng để giới thiệu thú cưng, trang đó sẽ đưa về trang đang làm dở.
+    location.replace(mode === 'register' ? '/chao-mung' + (next === '/tai-khoan' ? '' : '?next=' + encodeURIComponent(next)) : next);
   }catch(err){
     if(err.field === 'email') fieldErr('email', 'Nhập email hợp lệ.');
     else if(err.field === 'password') fieldErr('password', 'Mật khẩu cần từ 8 đến 200 ký tự.');

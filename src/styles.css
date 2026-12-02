@@ -462,6 +462,19 @@
   .auth-aside{ position:relative; margin-top:5.5rem; align-self:start; }
   .auth-aside .ph-pet{ position:absolute; top:-100px; right:28px; width:120px; }
   @media (min-width:768px){ .auth-aside{ margin-top:7.5rem; } }
+
+  /* Ảnh đại diện thú cưng (trang Chào mừng, form thú cưng ở Tài khoản) */
+  .pet-photo-field{ display:flex; align-items:center; gap:1rem; }
+  .pet-photo{ position:relative; flex-shrink:0; display:grid; place-items:center; width:88px; height:88px; border-radius:999px; overflow:hidden; border:1.5px dashed var(--ink-soft); background:var(--brand-soft); color:var(--brand); cursor:pointer; transition:border-color .15s; }
+  .pet-photo:hover,.pet-photo.drag{ border-color:var(--brand); border-style:solid; }
+  .pet-photo:focus-visible{ outline:2px solid var(--brand); outline-offset:3px; }
+  .pet-photo .vf-photo{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .pet-photo .pp-ico{ width:28px; height:28px; }
+  .pet-photo.has-photo{ border:2px solid var(--brand); }
+  .pet-photo.has-photo .pp-ico{ display:none; }
+  .pet-avatar-empty{ display:grid; place-items:center; flex-shrink:0; border-radius:999px; background:var(--brand-soft); color:var(--brand); }
+  .pet-avatar-empty svg{ width:45%; height:45%; }
+  #welcomeDone:focus{ outline:none; } /* nhận con trỏ sau khi lưu để trình đọc màn hình đọc lời chào, như .wiz-result */
   .tick-list li{ display:flex; gap:.75rem; }
   .tick-list li::before{ content:""; flex-shrink:0; width:1.35rem; height:1.35rem; margin-top:.15rem; border-radius:999px; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' fill='none' stroke='%232C6638' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat; }
 
@@ -584,6 +597,10 @@
   .wiz-choice:has(input:focus-visible){ outline:2px solid var(--brand); outline-offset:2px; }
   .wiz-choice b{ display:block; font-weight:600; }
   .wiz-choice small{ display:block; font-size:.875rem; color:var(--ink-soft); margin-top:.1rem; }
+  /* Câu chọn được nhiều đáp án: ô vuông có dấu tích */
+  .wiz-choice input[type="checkbox"]{ border-radius:5px; }
+  .wiz-choice input[type="checkbox"]::before{ width:.65rem; height:.65rem; border-radius:0; background:var(--brand-contrast); clip-path:polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%); }
+  .wiz-choice input[type="checkbox"]:checked{ background:var(--brand); }
   .wiz-flags{ margin:0 0 1rem; padding:.9rem 1rem .9rem 2.1rem; list-style:disc; border-radius:14px; background:var(--danger-soft); color:var(--ink); }
   .wiz-flags li{ margin:.2rem 0; }
   .wiz-flags li::marker{ color:var(--danger); }

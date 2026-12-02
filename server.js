@@ -103,7 +103,7 @@ const render = createRenderer({ viewsDir: path.join(ROOT, 'views'), siteUrl: SIT
 const sendPage = (req, res, page, status = 200) => res.status(status).type('html').set('Cache-Control', 'no-cache').send(render(page, { route: req.path, user: req.user }));
 
 app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(sitemapXml(SITE_URL)));
-app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /tai-khoan\nDisallow: /dang-nhap\nDisallow: /dang-ky\n\nSitemap: ${SITE_URL}/sitemap.xml\n`));
+app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /tai-khoan\nDisallow: /chao-mung\nDisallow: /dang-nhap\nDisallow: /dang-ky\n\nSitemap: ${SITE_URL}/sitemap.xml\n`));
 app.get(['/index.html', '/index'], (req, res) => res.redirect(301, '/'));
 // Đã gộp vào Sức khỏe thú cưng
 app.get('/theo-doi-suc-khoe', (req, res) => res.redirect(301, '/suc-khoe?muc=lich-nhac'));

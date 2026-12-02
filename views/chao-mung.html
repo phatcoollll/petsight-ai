@@ -1,0 +1,43 @@
+<div class="max-w-5xl mx-auto px-5 pt-10 md:pt-16 grid gap-12 md:grid-cols-[minmax(0,26rem)_1fr] md:gap-20">
+  <section aria-labelledby="welcomeTitle">
+    <h1 id="welcomeTitle" class="ph-title">Chào mừng bạn!</h1>
+    <p class="ink-soft mt-2">Tài khoản đã sẵn sàng. Giới thiệu bé nhà bạn để PetSight làm quen nhé. Chỉ cần tên bé, các mục khác điền sau cũng được.</p>
+
+    <form id="welcomeForm" class="panel mt-8 grid grid-cols-2 gap-4" novalidate>
+      <p id="localNote" class="col-span-2 text-sm rounded-md p-3" style="background:var(--brand-soft)" hidden>Đã điền sẵn từ hồ sơ bạn lưu trên trình duyệt này. Sửa lại nếu cần.</p>
+      <div id="wPhotoField" class="pet-photo-field col-span-2">
+        <button type="button" class="pet-photo" aria-describedby="wPhotoHint"><img class="vf-photo" alt="" hidden><svg class="pp-ico" aria-hidden="true"><use href="#i-camera"/></svg><span class="sr-only">Chọn ảnh của bé</span></button>
+        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" tabindex="-1" aria-hidden="true">
+        <div class="min-w-0">
+          <p class="label mb-0">Ảnh của bé</p>
+          <p id="wPhotoHint" class="text-sm ink-soft">Bấm vào khung tròn hoặc kéo ảnh vào. Ảnh rõ mặt bé là đẹp nhất.</p>
+          <button type="button" class="link tap text-sm hidden" data-photo-clear>Bỏ ảnh</button>
+          <p class="field-err hidden" data-photo-err role="alert"></p>
+        </div>
+      </div>
+      <div class="col-span-2 sm:col-span-1"><label class="label" for="wName">Tên bé</label><input id="wName" maxlength="60" required autocomplete="off" class="field" aria-describedby="wNameErr"><p id="wNameErr" class="field-err hidden"></p></div>
+      <div class="col-span-2 sm:col-span-1"><label class="label" for="wSpecies">Loài</label><select id="wSpecies" class="field"><option value="dog">Chó</option><option value="cat">Mèo</option><option value="bird">Chim</option><option value="other">Khác</option></select></div>
+      <div><label class="label" for="wBreed">Giống</label><input id="wBreed" maxlength="60" placeholder="VD: Corgi" class="field"></div>
+      <div><label class="label" for="wAge">Tuổi</label><input id="wAge" maxlength="40" placeholder="VD: 2 tuổi" class="field"></div>
+      <div><label class="label" for="wWeight">Cân nặng (kg)</label><input id="wWeight" type="number" min="0.1" max="150" step="0.1" inputmode="decimal" class="field" aria-describedby="wWeightErr"><p id="wWeightErr" class="field-err hidden"></p></div>
+      <div><label class="label" for="wNeutered">Triệt sản</label><select id="wNeutered" class="field"><option value="yes">Đã triệt sản</option><option value="no">Chưa triệt sản</option></select></div>
+      <div class="col-span-2"><label class="label" for="wAllergies">Dị ứng, vấn đề sức khỏe</label><input id="wAllergies" maxlength="300" placeholder="VD: dị ứng thịt gà" class="field"></div>
+      <div class="col-span-2"><label class="label" for="wAbout">Bé là bé thế nào?</label><textarea id="wAbout" rows="3" maxlength="300" placeholder="VD: hiếu động, mê bóng tennis, sợ tiếng sấm" class="field"></textarea></div>
+      <p id="formErr" class="col-span-2 hidden rounded-md p-3" style="background:var(--danger-soft); color:var(--danger)" role="alert"></p>
+      <div class="col-span-2 flex flex-wrap gap-2 mt-1"><button type="submit" class="btn btn-primary">Lưu hồ sơ của bé</button><a id="skipLink" class="btn btn-quiet" href="/tai-khoan">Để sau</a></div>
+    </form>
+
+    <div id="welcomeDone" class="panel mt-8" tabindex="-1" aria-labelledby="doneTitle" hidden></div>
+  </section>
+
+  <aside class="tint c-mango auth-aside" aria-label="Vì sao nên giới thiệu bé">
+    <!--pet:cat:ph-pet-->
+    <h2 class="serif text-2xl font-semibold">Giới thiệu bé để</h2>
+    <ul class="tick-list mt-4 space-y-3 measure">
+      <li><span>Phân tích ảnh, lịch nhắc và khẩu phần ăn tự điền tên, loài, cân nặng của bé.</span></li>
+      <li><span>Có ảnh và lời giới thiệu, bạn nhận ra ngay hồ sơ của từng bé khi nuôi nhiều bé.</span></li>
+      <li><span>Ảnh và lời giới thiệu chỉ bạn thấy trong tài khoản. Sửa hoặc xóa bất cứ lúc nào.</span></li>
+    </ul>
+    <p class="text-sm ink-soft mt-6 measure">Nuôi nhiều bé? Lưu xong bé này, bấm "Thêm bé khác".</p>
+  </aside>
+</div>

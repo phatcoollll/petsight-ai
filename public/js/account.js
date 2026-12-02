@@ -1,5 +1,6 @@
-import { esc, api, apiGet, errorMessage, SPECIES_LABEL, loadLocalProfile, saveLocalProfile } from './site.js';
+import { esc, api, apiGet, errorMessage, loadLocalProfile, saveLocalProfile } from './site.js';
 import { levelColor, fmtDateTime } from './report-view.js';
+import { petDetails, petAvatar, setupPetPhoto } from './pet-profile.js';
 
 const $ = (id)=>document.getElementById(id);
 const LEVEL_NAME = { good:'Xanh', amber:'Vàng', red:'Đỏ' };
@@ -27,17 +28,17 @@ $('logoutBtn').addEventListener('click', async ()=>{
 // ---- Thú cưng ----
 let pets = [];
 let editingId = null;
-const F = { name:'fName', species:'fSpecies', breed:'fBreed', age:'fAge', weight:'fWeight', neutered:'fNeutered', allergies:'fAllergies' };
+const F = { name:'fName', species:'fSpecies', breed:'fBreed', age:'fAge', weight:'fWeight', neutered:'fNeutered', allergies:'fAllergies', about:'fAbout' };
+const petPhoto = setupPetPhoto($('fPhotoField'));
+let photoV = Date.now(); // đổi sau mỗi lần lưu để trình duyệt tải lại ảnh
 
-function petDetails(p){
-  return [SPECIES_LABEL[p.species], p.breed, p.age, p.weight ? String(p.weight).replace('.', ',') + ' kg' : '', p.neutered === 'no' ? 'chưa triệt sản' : 'đã triệt sản']
-    .filter(Boolean).map(esc).join(', ');
-}
 function renderPets(){
   $('petList').innerHTML = pets.length ? '<ul>' + pets.map(p=>
-    '<li class="py-4 border-t border-line flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">'
+    '<li class="py-4 border-t border-line flex flex-wrap items-center justify-between gap-x-6 gap-y-2">'
+    + '<div class="min-w-0 flex items-center gap-4">' + petAvatar(p, 'w-14 h-14', photoV)
     + '<div class="min-w-0"><p class="serif text-xl">' + esc(p.name) + '</p><p class="ink-soft text-[.9375rem]">' + petDetails(p) + '</p>'
-    + (p.allergies ? '<p class="ink-soft text-[.9375rem]">Lưu ý: ' + esc(p.allergies) + '</p>' : '') + '</div>'
+    + (p.allergies ? '<p class="ink-soft text-[.9375rem]">Lưu ý: ' + esc(p.allergies) + '</p>' : '')
+    + (p.about ? '<p class="text-[.9375rem] mt-1">' + esc(p.about) + '</p>' : '') + '</div></div>'
     + '<div class="flex flex-wrap gap-x-4 gap-y-1 text-[.9375rem]">'
     +   '<a class="link tap" href="/chan-doan?pet=' + p.id + '">Phân tích ảnh</a>'
     +   '<button type="button" class="link tap" data-edit="' + p.id + '">Sửa</button>'
@@ -55,6 +56,7 @@ function openPetForm(p){
   editingId = p ? p.id : null;
   $('petFormTitle').textContent = p ? 'Sửa thông tin ' + p.name : 'Thêm thú cưng';
   Object.keys(F).forEach(k=>{ $(F[k]).value = p ? (p[k] ?? '') : (k === 'species' ? 'dog' : k === 'neutered' ? 'yes' : ''); });
+  petPhoto.set(p && p.hasPhoto ? '/api/pets/' + p.id + '/photo?v=' + photoV : null);
   $('petFormErr').classList.add('hidden');
   petForm.classList.remove('hidden'); $('addPetBtn').classList.add('hidden');
   $('fName').focus();
@@ -70,11 +72,14 @@ petForm.addEventListener('submit', async e=>{
   if(!body.name){ err.textContent = 'Nhập tên thú cưng.'; err.classList.remove('hidden'); $('fName').focus(); return; }
   const btn = petForm.querySelector('button[type=submit]'); btn.disabled = true;
   try{
+    const photo = await petPhoto.value(); // undefined = giữ ảnh cũ
+    if(photo !== undefined) body.photo = photo;
     if(editingId) await api('/api/pets/' + editingId, body, 'PUT'); else await api('/api/pets', body);
+    photoV = Date.now();
     await loadPets(); closePetForm();
   }catch(e2){
     if(onUnauthorized(e2)) return;
-    err.textContent = e2.field === 'weight' ? 'Cân nặng cần từ 0,1 đến 150 kg.' : errorMessage(e2.code);
+    err.textContent = e2.field === 'weight' ? 'Cân nặng cần từ 0,1 đến 150 kg.' : e2.field === 'photo' ? 'Ảnh chưa lưu được. Hãy chọn ảnh khác hoặc bỏ ảnh.' : errorMessage(e2.code);
     err.classList.remove('hidden');
   }finally{ btn.disabled = false; }
 });
