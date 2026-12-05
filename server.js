@@ -3,6 +3,8 @@
 import express from 'express';
 import multer from 'multer';
 import path from 'node:path';
+import fs from 'node:fs';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { buildTriagePrompt, triageTool, normalizeTriage, parseTriageInput } from './lib/triage.js';
 import { seedConditions, loadConditions, AREA_LABELS } from './lib/conditions.js';
@@ -111,7 +113,18 @@ app.get('/api/conditions/:id', (req, res) => {
 app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
 
 // ---- Trang ----
-const render = createRenderer({ viewsDir: path.join(ROOT, 'views'), siteUrl: SITE_URL, cache: PROD, googleLogin: googleOn });
+// Phiên bản tài nguyên = mã băm của CSS và mọi tệp JS lúc khởi động. Mỗi lần triển khai có mã mới nên trình duyệt
+// tải CSS/JS mới ngay (không dùng bản cũ đã lưu 7 ngày). Các import tương đối trong JS cũng nằm dưới cùng tiền tố.
+const ASSET_VER = (() => {
+  const h = crypto.createHash('sha256');
+  const pub = path.join(ROOT, 'public');
+  for (const f of ['build.css', ...fs.readdirSync(path.join(pub, 'js')).filter((x) => x.endsWith('.js')).sort().map((x) => 'js/' + x)]) {
+    try { h.update(f).update(fs.readFileSync(path.join(pub, f))); } catch { /* chưa build CSS khi chạy thử: bỏ qua */ }
+  }
+  return h.digest('hex').slice(0, 10);
+})();
+const ASSET_BASE = PROD || process.env.ASSET_VERSIONING === '1' ? '/v/' + ASSET_VER : ''; // ASSET_VERSIONING=1: thử trên máy
+const render = createRenderer({ viewsDir: path.join(ROOT, 'views'), siteUrl: SITE_URL, cache: PROD, googleLogin: googleOn, assetBase: ASSET_BASE });
 const sendPage = (req, res, page, status = 200) => res.status(status).type('html').set('Cache-Control', 'no-cache').send(render(page, { route: req.path, user: req.user }));
 
 app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(sitemapXml(SITE_URL)));
@@ -133,7 +146,11 @@ for (const page of ACCOUNT_PAGES) {
   });
 } // "/chan-doan/" cũng khớp; canonical trỏ về bản không có "/"
 
-app.use(express.static(path.join(ROOT, 'public'), { index: false, maxAge: PROD ? '7d' : 0 }));
+// CSS/JS có phiên bản trong địa chỉ: lưu lâu, không bao giờ cũ (địa chỉ đổi khi nội dung đổi).
+app.use('/v/:ver', express.static(path.join(ROOT, 'public'), { index: false, maxAge: PROD ? '365d' : 0, immutable: PROD }));
+// Đường dẫn không có phiên bản (ảnh, phông chữ, favicon, bản cũ): CSS/JS luôn hỏi lại máy chủ để không dùng bản cũ.
+app.use(express.static(path.join(ROOT, 'public'), { index: false, maxAge: PROD ? '7d' : 0,
+  setHeaders: (res, file) => { if (/.(css|js)$/.test(file)) res.setHeader('Cache-Control', 'no-cache'); } }));
 app.use((req, res) => (req.method === 'GET' || req.method === 'HEAD' ? sendPage(req, res, NOT_FOUND, 404) : res.status(404).json({ error: 'not_found' })));
 
 const STATUS = { unauthorized: 401, invalid_login: 401, forbidden: 403, csrf: 403, not_found: 404, email_taken: 409, limit_reached: 409, no_image: 400, unsupported_type: 400, bad_request: 400, file_too_large: 413, rate_limited: 429, ai_busy: 503, invalid_json: 502, upstream_error: 502 };
