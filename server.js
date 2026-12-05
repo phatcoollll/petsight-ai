@@ -4,7 +4,8 @@ import express from 'express';
 import multer from 'multer';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildTriagePrompt, TRIAGE_TOOL, normalizeTriage, parseTriageInput } from './lib/triage.js';
+import { buildTriagePrompt, triageTool, normalizeTriage, parseTriageInput } from './lib/triage.js';
+import { seedConditions, loadConditions, AREA_LABELS } from './lib/conditions.js';
 import { MEAL_PLAN_TOOL, buildNutritionPrompt, computeEnergy, normalizePlan, parseNutritionInput } from './lib/nutrition.js';
 import { createAI } from './lib/ai.js';
 import { PAGES, ACCOUNT_PAGES, NOT_FOUND, SERVER_ERROR, createRenderer, sitemapXml } from './lib/site.js';
@@ -25,6 +26,10 @@ const ai = createAI(process.env);
 if (!ai) { console.error('Thiếu GEMINI_API_KEY (xem .env.example).'); process.exit(1); }
 
 const db = openDb(process.env.DB_FILE || path.join(ROOT, 'data', 'petsight.db'));
+// Thư viện bệnh: nạp từ lib/conditions.js vào bảng conditions, rồi đọc lại từ cơ sở dữ liệu cho phần phân tích ảnh.
+seedConditions(db);
+const CATALOG = loadConditions(db);
+const TRIAGE = triageTool(CATALOG);
 const sessions = createSessions(db, { secure: PROD });
 const csrfGuard = csrf({ secure: PROD });
 
@@ -61,13 +66,13 @@ app.post('/api/analyze', aiLimit, upload.single('image'), async (req, res, next)
     const mediaType = sniffImageType(req.file.buffer);
     if (!mediaType) throw { code: 'unsupported_type' };
     const raw = await ai.ask({
-      tool: TRIAGE_TOOL,
+      tool: TRIAGE,
       parts: [
         { image: { mediaType, data: req.file.buffer.toString('base64') } },
-        { text: buildTriagePrompt(parseTriageInput(req.body)) },
+        { text: buildTriagePrompt(parseTriageInput(req.body), CATALOG) },
       ],
     });
-    res.json(normalizeTriage(raw));
+    res.json(normalizeTriage(raw, CATALOG));
   } catch (err) { next(err); }
 });
 
@@ -95,7 +100,14 @@ const googleOn = !!(GOOGLE_ID && GOOGLE_SECRET);
 if (googleOn) {
   app.use('/api', googleRouter({ db, sessions, siteUrl: SITE_URL, clientId: GOOGLE_ID, clientSecret: GOOGLE_SECRET, secure: PROD, limit: rateLimit({ max: 30, windowMs: 15 * MIN }), safeNext }));
 }
-app.use('/api', accountRouter({ db, sessions, authLimit, loginFails }));
+app.use('/api', accountRouter({ db, sessions, authLimit, loginFails, catalog: CATALOG }));
+
+// Thư viện bệnh (chỉ đọc): danh sách và từng mục.
+app.get('/api/conditions', (req, res) => res.set('Cache-Control', 'public, max-age=3600').json({ areas: AREA_LABELS, conditions: CATALOG }));
+app.get('/api/conditions/:id', (req, res) => {
+  const c = CATALOG.find((x) => x.id === req.params.id);
+  return c ? res.set('Cache-Control', 'public, max-age=3600').json({ condition: c }) : res.status(404).json({ error: 'not_found' });
+});
 app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
 
 // ---- Trang ----

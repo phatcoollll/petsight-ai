@@ -19,6 +19,28 @@ const URGENT = '<div class="urgent mt-6" role="alert">'
   + '<ul class="urgent-list mt-4"><li>Giữ bé ấm và yên, hạn chế di chuyển nếu nghi chấn thương.</li><li>Nghi ngộ độc: mang theo bao bì hoặc ảnh thứ bé đã ăn.</li><li>Không tự cho uống thuốc của người.</li></ul>'
   + '</div>';
 
+// Mục khớp nhất trong thư viện bệnh (lib/conditions.js). Báo cáo cũ chưa có trường này thì không hiện gì.
+const CONFIDENCE = { cao:'Cao', vua:'Vừa', thap:'Thấp' };
+function conditionHTML(r){
+  if(!('conditionId' in r)) return '';
+  const c = r.condition;
+  if(!c) return '<div class="py-6 border-t border-line"><h2 class="t-h3 mb-1">Đối chiếu thư viện bệnh</h2>'
+    + '<p class="ink-soft measure">Ảnh chưa khớp rõ với mục nào trong thư viện bệnh thường gặp. Hãy làm theo hướng dẫn bên dưới và hỏi bác sĩ thú y nếu bạn lo lắng.</p>'
+    + ((r.alternatives || []).length ? '<p class="text-sm ink-soft mt-2">Có thể liên quan: ' + r.alternatives.map(x=>esc(x.name)).join(', ') + '. Chụp cận cảnh vùng đó để đối chiếu chính xác hơn.</p>' : '')
+    + '</div>';
+  return '<div class="py-6 border-t border-line"><h2 class="t-h3 mb-1">Gần giống nhất trong thư viện bệnh</h2>'
+    + '<p class="text-sm ink-soft mb-4">Độ khớp với ảnh: <strong>' + esc(CONFIDENCE[r.matchConfidence] || 'Thấp') + '</strong>. Đây là đối chiếu để tham khảo, không phải chẩn đoán.</p>'
+    + '<div class="tint c-sky kb-card">'
+    +   '<p class="serif text-xl font-semibold">' + esc(c.name) + '</p>'
+    +   (c.contagious ? '<p class="kb-tag mt-2">Có thể lây sang người hoặc thú cưng khác</p>' : '')
+    +   '<p class="mt-2 measure">' + esc(c.signs) + '</p>'
+    +   '<h3 class="font-semibold mt-4 mb-1">Chăm sóc tại nhà</h3><ul class="list-disc pl-5 space-y-1 measure">' + (c.homeCare || []).map(x=>'<li>' + esc(x) + '</li>').join('') + '</ul>'
+    +   '<h3 class="font-semibold mt-4 mb-1">Khi nào cần đi khám</h3><p class="measure">' + esc(c.seeVet) + '</p>'
+    + '</div>'
+    + ((r.alternatives || []).length ? '<p class="text-sm ink-soft mt-3">Cũng có thể là: ' + r.alternatives.map(a=>esc(a.name)).join(', ') + '.</p>' : '')
+    + '</div>';
+}
+
 export const levelColor = (lv)=>(LEVEL[lv] || LEVEL.amber).color;
 
 export function fmtDateTime(ms){
@@ -40,11 +62,14 @@ export function reportHTML({ r, input, createdAt, imgSrc }){
     + '<div class="report-band my-7 rounded-md p-5 md:p-6" style="border-left:5px solid ' + L.color + '; background:' + L.soft + '">'
     +   '<p class="flex flex-wrap items-center gap-x-2.5"><span class="dot" style="background:' + L.color + '"></span><span class="font-semibold text-lg" style="color:' + L.color + '">' + esc(r.levelLabel) + '</span><span class="ink-soft">' + esc(r.subLabel) + '</span></p>'
     +   '<p class="mt-2"><strong class="font-semibold">' + esc(r.bandTitle) + '</strong> ' + esc(r.bandBody) + '</p>'
+    +   (r.levelRaised && r.condition ? '<p class="mt-2 text-sm font-semibold">Mức độ đã được nâng lên vì các trường hợp giống "' + esc(r.condition.name) + '" thường cần bác sĩ thú y xem.</p>' : '')
     + '</div>'
 
     + '<div class="py-6 border-t border-line"><h2 class="t-h3 mb-3">Những gì thấy được trong ảnh</h2><div class="flex flex-col sm:flex-row gap-5">'
     +   (imgSrc ? '<img src="' + esc(imgSrc) + '" class="w-32 h-32 rounded-md object-cover shrink-0" alt="Ảnh đã gửi để phân tích">' : '')
     +   '<p class="ink-soft measure">' + esc(r.findings) + '</p></div></div>'
+
+    + conditionHTML(r)
 
     + '<div class="py-6 border-t border-line"><h2 class="t-h3 mb-1">Nguyên nhân có thể gặp</h2><p class="text-sm ink-soft mb-3">Chỉ là khả năng để bạn trao đổi với bác sĩ, không phải kết luận.</p>'
     +   '<ul class="space-y-1.5 list-disc pl-5">' + li(r.causes, c=>'<li>' + esc(c) + '</li>') + '</ul></div>'

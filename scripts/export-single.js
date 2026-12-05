@@ -10,7 +10,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PAGES, ACCOUNT_PAGES, NOT_FOUND, createRenderer } from '../lib/site.js';
-import { LEVEL_LABELS, parseTriageInput, buildTriagePrompt, TRIAGE_TOOL, normalizeTriage } from '../lib/triage.js';
+import { LEVEL_LABELS, parseTriageInput, buildTriagePrompt, triageTool, normalizeTriage } from '../lib/triage.js';
+import { CONDITIONS } from '../lib/conditions.js';
 import { NUTRI_LABELS, nutritionFactor, computeEnergy, cleanText, buildNutritionPrompt, normalizePlan, MEAL_PLAN_TOOL, parseNutritionInput } from '../lib/nutrition.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -211,7 +212,7 @@ var __lib = (function(){
   const pick = (v, allowed, def) => (allowed.includes(v) ? v : def);
   ${[cleanText, nutritionFactor, computeEnergy, parseNutritionInput, buildNutritionPrompt, normalizePlan, parseTriageInput, buildTriagePrompt, normalizeTriage].map((f) => f.toString()).join('\n  ')}
   return { computeEnergy, parseNutritionInput, buildNutritionPrompt, normalizePlan, parseTriageInput, buildTriagePrompt, normalizeTriage,
-    TRIAGE_SCHEMA: ${JSON.stringify(TRIAGE_TOOL.input_schema)}, MEAL_SCHEMA: ${JSON.stringify(MEAL_PLAN_TOOL.input_schema)} };
+    TRIAGE_SCHEMA: ${JSON.stringify(triageTool(CONDITIONS).input_schema)}, CATALOG: ${JSON.stringify(CONDITIONS)}, MEAL_SCHEMA: ${JSON.stringify(MEAL_PLAN_TOOL.input_schema)} };
 })();
 var __fetch = window.fetch.bind(window);
 function __json(status, data){ return new Response(JSON.stringify(data), { status: status, headers: { 'content-type': 'application/json' } }); }
@@ -246,8 +247,8 @@ async function __api(u, opts){
       const fd = opts && opts.body, image = fd && fd.get ? fd.get('image') : null;
       if (!image) throw { code: 'no_image' };
       const b = {}; ['species', 'name', 'breed', 'age', 'duration', 'notes'].forEach(function(k){ b[k] = fd.get(k) || ''; });
-      const raw = await __askClaude(__lib.buildTriagePrompt(__lib.parseTriageInput(b)), __lib.TRIAGE_SCHEMA, [image]);
-      return __json(200, __lib.normalizeTriage(raw));
+      const raw = await __askClaude(__lib.buildTriagePrompt(__lib.parseTriageInput(b), __lib.CATALOG), __lib.TRIAGE_SCHEMA, [image]);
+      return __json(200, __lib.normalizeTriage(raw, __lib.CATALOG));
     }
     return __json(503, { error: 'static_site' });
   } catch (err) {

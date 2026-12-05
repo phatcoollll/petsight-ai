@@ -622,3 +622,7 @@
   .wiz-side .text-sm{ align-self:stretch; }
   @media (max-width:1023px){ .wiz-side{ flex-direction:row; flex-wrap:wrap; align-items:center; gap:1rem; padding-top:1.25rem; } .wiz-pet{ width:90px; } .wiz-pet.is-dog{ width:120px; } .wiz-bubble{ flex:1; margin-top:0; min-width:12rem; } .wiz-bubble::before{ display:none; } }
 }
+
+/* Thư viện bệnh trong báo cáo phân tích ảnh */
+.kb-card{ padding:1.25rem 1.4rem; }
+.kb-tag{ display:inline-block; font-size:.8125rem; font-weight:600; padding:.15rem .6rem; border-radius:999px; background:var(--danger-soft); color:var(--danger); }
