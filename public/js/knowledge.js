@@ -50,26 +50,27 @@ const SPECIES_GUIDE = {
 const BREEDS = {
   dog: [
     // img: ảnh minh họa trong /img/giong/ (WebP 640x480). Giống chưa có ảnh hiện chữ cái đầu.
+    // credit: [tác giả, giấy phép Creative Commons, tên tệp trên Wikimedia Commons]; bắt buộc ghi nguồn khi giấy phép là CC BY/BY-SA.
     {name:'Golden Retriever', img:'golden-retriever', size:'Lớn', temperament:'Thân thiện, dễ huấn luyện, hiếu động', note:'Cần vận động nhiều, rụng lông theo mùa, thích hợp với gia đình có trẻ nhỏ.'},
     {name:'Labrador Retriever', img:'labrador-retriever', size:'Lớn', temperament:'Năng động, trung thành, ham ăn', note:'Dễ béo phì nếu không kiểm soát khẩu phần, rất hợp với vận động ngoài trời.'},
     {name:'Poodle Toy', img:'poodle-toy', size:'Rất nhỏ', temperament:'Thông minh, lanh lợi, quấn chủ', note:'Lông xoăn ít rụng nhưng cần cắt tỉa định kỳ; dễ gặp vấn đề răng miệng và trật khớp gối, nên chăm răng từ nhỏ.'},
     {name:'Poodle tiêu chuẩn (Standard)', img:'poodle-tieu-chuan', size:'Lớn', temperament:'Thông minh, năng động, dễ huấn luyện', note:'Cần vận động và chải lông đều. Ngực sâu nên tránh cho ăn một bữa quá no rồi chạy nhảy mạnh ngay sau đó.'},
     {name:'Corgi', img:'corgi', size:'Nhỏ', temperament:'Vui vẻ, lanh lợi, hơi bướng', note:'Thân dài chân ngắn nên dễ gặp vấn đề cột sống, cần tránh nhảy cao thường xuyên.'},
-    {name:'Phốc sóc (Pomeranian)', size:'Nhỏ', temperament:'Tự tin, thích thể hiện, cảnh giác', note:'Răng dễ gặp vấn đề nha khoa, cần chải lông thường xuyên.'},
+    {name:'Phốc sóc (Pomeranian)', img:'phoc-soc', credit:['willc2','BY-SA 2.0','Pomeranian_dog_standing.jpg'], size:'Nhỏ', temperament:'Tự tin, thích thể hiện, cảnh giác', note:'Răng dễ gặp vấn đề nha khoa, cần chải lông thường xuyên.'},
     {name:'Husky Sibir', img:'husky-sibir', size:'Vừa đến lớn', temperament:'Độc lập, nhiều năng lượng, thích chạy', note:'Cần vận động rất nhiều, không hợp khí hậu quá nóng nếu thiếu che chắn.'},
     {name:'Chihuahua', img:'chihuahua', size:'Rất nhỏ', temperament:'Dạn dĩ, gắn bó với chủ, nhạy cảm', note:'Dễ bị lạnh, cần giữ ấm; xương khớp nhỏ nên tránh để bé nhảy từ trên cao.'},
     {name:'Becgie Đức', img:'becgie-duc', size:'Lớn', temperament:'Thông minh, trung thành, cảnh giác cao', note:'Cần huấn luyện và vận động trí não thường xuyên, có thể gặp vấn đề khớp háng khi lớn tuổi.'},
     {name:'Chó ta (chó cỏ)', img:'cho-ta', size:'Vừa', temperament:'Lanh lợi, cảnh giác, trung thành', note:'Thích nghi tốt với khí hậu Việt Nam, sức khỏe nhìn chung bền; vẫn cần tiêm phòng dại và tẩy giun đầy đủ.'}
   ],
   cat: [
-    {name:'Mèo Anh lông ngắn', size:'Vừa', temperament:'Điềm tĩnh, độc lập, ít đòi hỏi', note:'Dễ tăng cân nếu ít vận động, lông ngắn nên khá dễ chăm.'},
-    {name:'Mèo Ba Tư', size:'Vừa', temperament:'Nhẹ nhàng, ít hoạt động, tình cảm', note:'Lông dài cần chải mỗi ngày; cấu trúc mặt tẹt dễ gặp vấn đề hô hấp và chảy nước mắt.'},
-    {name:'Mèo Xiêm (Siamese)', size:'Vừa', temperament:'Hoạt bát, thích giao tiếp, hay "nói chuyện"', note:'Cần tương tác nhiều, dễ buồn chán và stress nếu bị bỏ một mình lâu.'},
-    {name:'Maine Coon', size:'Lớn', temperament:'Hiền lành, thân thiện, thích theo chủ', note:'Vóc dáng lớn nên cần theo dõi khớp và tim mạch khi lớn tuổi, lông dài cần chải thường xuyên.'},
-    {name:'Mèo ta, mèo mướp', size:'Vừa', temperament:'Linh hoạt, thích nghi tốt, tính cách đa dạng', note:'Sức khỏe nhìn chung bền, chi phí chăm sóc cơ bản thấp hơn giống thuần.'},
-    {name:'Sphynx', size:'Vừa', temperament:'Quấn chủ, năng động, thích được chú ý', note:'Không có lông nên cần giữ ấm và vệ sinh da định kỳ để tránh tích dầu nhờn.'},
-    {name:'Ragdoll', size:'Lớn', temperament:'Rất hiền, thích được bế, ít hung dữ', note:'Lông dài vừa phải cần chải vài lần mỗi tuần, tính cách phù hợp nhà có trẻ nhỏ.'},
-    {name:'Scottish Fold', size:'Vừa', temperament:'Nhẹ nhàng, thích nghi tốt, ít kêu', note:'Đặc điểm tai cụp liên quan đến đột biến sụn, nên hỏi bác sĩ thú y về theo dõi khớp lâu dài.'}
+    {name:'Mèo Anh lông ngắn', img:'meo-anh-long-ngan', credit:['Martin Hedegaard','BY 2.0','British_Shorthair_Cat_(4160001954).jpg'], size:'Vừa', temperament:'Điềm tĩnh, độc lập, ít đòi hỏi', note:'Dễ tăng cân nếu ít vận động, lông ngắn nên khá dễ chăm.'},
+    {name:'Mèo Ba Tư', img:'meo-ba-tu', credit:['Spike Summers','BY 2.0','Persian_Cat_In_Flowers_(50434591271).jpg'], size:'Vừa', temperament:'Nhẹ nhàng, ít hoạt động, tình cảm', note:'Lông dài cần chải mỗi ngày; cấu trúc mặt tẹt dễ gặp vấn đề hô hấp và chảy nước mắt.'},
+    {name:'Mèo Xiêm (Siamese)', img:'meo-xiem', credit:['Felinlove','BY-SA 4.0','Siamese_cat,_modern-style.jpg'], size:'Vừa', temperament:'Hoạt bát, thích giao tiếp, hay "nói chuyện"', note:'Cần tương tác nhiều, dễ buồn chán và stress nếu bị bỏ một mình lâu.'},
+    {name:'Maine Coon', img:'maine-coon', credit:['ales brad','BY-SA 4.0','Maine_Coon_Cat_List_Characteristics.jpg'], size:'Lớn', temperament:'Hiền lành, thân thiện, thích theo chủ', note:'Vóc dáng lớn nên cần theo dõi khớp và tim mạch khi lớn tuổi, lông dài cần chải thường xuyên.'},
+    {name:'Mèo ta, mèo mướp', img:'meo-ta', credit:['Laitche','BY-SA 4.0','Tabby_cats_of_%C5%8Cizumi_Ryokuchi_Park,_January_2019_-_8816.jpg'], size:'Vừa', temperament:'Linh hoạt, thích nghi tốt, tính cách đa dạng', note:'Sức khỏe nhìn chung bền, chi phí chăm sóc cơ bản thấp hơn giống thuần.'},
+    {name:'Sphynx', img:'sphynx', credit:['Dmitry Makeev','BY-SA 4.0','Gato_Sphynx.jpg'], size:'Vừa', temperament:'Quấn chủ, năng động, thích được chú ý', note:'Không có lông nên cần giữ ấm và vệ sinh da định kỳ để tránh tích dầu nhờn.'},
+    {name:'Ragdoll', img:'ragdoll', credit:['Peter Munks','BY 2.0','Ragdoll_cat_(6185934400).jpg'], size:'Lớn', temperament:'Rất hiền, thích được bế, ít hung dữ', note:'Lông dài vừa phải cần chải vài lần mỗi tuần, tính cách phù hợp nhà có trẻ nhỏ.'},
+    {name:'Scottish Fold', img:'scottish-fold', credit:['Psihopat','BY 3.0','Scottish_Fold_lila.jpg'], size:'Vừa', temperament:'Nhẹ nhàng, thích nghi tốt, ít kêu', note:'Đặc điểm tai cụp liên quan đến đột biến sụn, nên hỏi bác sĩ thú y về theo dõi khớp lâu dài.'}
   ]
 };
 
@@ -91,6 +92,17 @@ const tint = (i)=>TINTS[i % TINTS.length];
 const ICONS = [[/dinh dưỡng/i,'i-bowl'],[/vận động/i,'i-paw'],[/lông|vệ sinh|tắm/i,'i-scratch'],[/răng/i,'i-heart'],[/tiêm|khám/i,'i-cal'],[/lồng|chỗ ở|môi trường/i,'i-pin']];
 const iconFor = (t)=>(ICONS.find(([re])=>re.test(t)) || [0,'i-paw'])[1];
 
+// Ghi nguồn ảnh theo yêu cầu của giấy phép Creative Commons: tác giả, giấy phép, ảnh gốc và việc đã chỉnh sửa.
+function photoCredits(list){
+  const items = list.filter(b=>b.credit);
+  if(!items.length) return '';
+  const link = (href, text)=>'<a class="link" target="_blank" rel="noopener noreferrer" href="' + esc(href) + '">' + esc(text) + '</a>';
+  return '<p class="text-sm ink-soft mt-6">Nguồn ảnh từ Wikimedia Commons, đã cắt và thu nhỏ: ' + items.map(({ name, credit:[by, lic, file] })=>{
+    const [type, ver] = lic.split(' ');
+    return esc(name) + ' – ' + link('https://commons.wikimedia.org/wiki/File:' + file, by) + ' (' + link('https://creativecommons.org/licenses/' + type.toLowerCase() + '/' + ver + '/', 'CC ' + lic) + ')';
+  }).join('; ') + '.</p>';
+}
+
 function renderBreeds(){
   const all = BREEDS[species];
   if(!all){
@@ -108,7 +120,7 @@ function renderBreeds(){
       : '<span class="breed-badge" aria-hidden="true">' + esc(b.name.charAt(0)) + '</span>')
     + '<h2 class="serif text-xl font-semibold">' + esc(b.name) + '</h2>'
     + '<dl><dt class="ink-soft">Kích cỡ</dt><dd>' + esc(b.size) + '</dd><dt class="ink-soft">Tính cách</dt><dd>' + esc(b.temperament) + '</dd></dl>'
-    + '<p class="ink-soft mt-2">' + esc(b.note) + '</p></article>').join('') + '</div>';
+    + '<p class="ink-soft mt-2">' + esc(b.note) + '</p></article>').join('') + '</div>' + photoCredits(list);
 }
 
 function render(){
