@@ -20,6 +20,14 @@ services:
         value: "1"
       - key: GEMINI_API_KEY
         sync: false
+      # Groq (không bắt buộc): dự phòng khi Gemini hết lượt hoặc quá tải.
+      - key: GROQ_API_KEY
+        sync: false
+      # Cloudflare Workers AI (không bắt buộc): dự phòng cuối, cần cả hai giá trị.
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false
       # Đăng nhập bằng Google (không bắt buộc): để trống thì nút Google không hiện.
       # Redirect URI cần khai báo trên Google Cloud: https://<tên>.onrender.com/api/auth/google/callback
       - key: GOOGLE_CLIENT_ID

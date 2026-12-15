@@ -1,5 +1,5 @@
 import { esc, api, apiGet, errorMessage, loadLocalProfile, saveLocalProfile } from './site.js';
-import { levelColor, fmtDateTime } from './report-view.js';
+import { levelColor, isUnclear, fmtDateTime } from './report-view.js';
 import { petDetails, petAvatar, setupPetPhoto } from './pet-profile.js';
 
 const $ = (id)=>document.getElementById(id);
@@ -102,7 +102,7 @@ async function loadHistory(){
     $('historyList').innerHTML = diagnoses.length ? '<ul>' + diagnoses.map(d=>
       '<li class="border-t border-line"><a href="/tai-khoan/lich-su/' + d.id + '" class="hist-row flex gap-4 py-4 no-underline">'
       + (d.hasThumb ? '<img src="/api/diagnoses/' + d.id + '/thumb" alt="" class="w-14 h-14 rounded object-cover shrink-0" loading="lazy">' : '<span class="w-14 h-14 rounded shrink-0 surface border border-line" aria-hidden="true"></span>')
-      + '<span class="min-w-0"><span class="flex items-center gap-2 font-semibold"><span class="dot" style="background:' + levelColor(d.level) + '"></span>Mức ' + esc(LEVEL_NAME[d.level] || '') + (d.petName ? ', ' + esc(d.petName) : '') + '</span>'
+      + '<span class="min-w-0"><span class="flex items-center gap-2 font-semibold"><span class="dot" style="background:' + levelColor(d.level, d.imageStatus) + '"></span>' + (isUnclear(d) ? 'Chưa đánh giá được' : 'Mức ' + esc(LEVEL_NAME[d.level] || '')) + (d.petName ? ', ' + esc(d.petName) : '') + '</span>'
       + '<span class="block ink-soft text-[.9375rem] truncate">' + esc(d.title) + '</span>'
       + '<span class="block ink-soft text-sm">' + esc(fmtDateTime(d.createdAt)) + '</span></span></a></li>').join('') + '</ul>'
       : '<div class="py-4 border-t border-line"><p class="font-semibold">Chưa có báo cáo nào được lưu.</p><p class="ink-soft mt-1">Sau khi phân tích ảnh, bấm "Lưu vào lịch sử" để xem lại ở đây.</p><a class="btn btn-primary mt-4" href="/chan-doan">Phân tích ảnh ngay</a></div>';

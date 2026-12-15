@@ -120,7 +120,7 @@ const sections = SECTIONS.map(([id, pg, route]) => {
   if (id === 'chan-doan') inner = inner.replace('id="petBar"', 'id="petBarDx"');
   if (NOTICE[id]) inner = `<p class="max-w-5xl mx-auto px-5 py-3 text-[.9375rem]" style="background:var(--amber-soft);color:var(--amber);border-radius:0 0 14px 14px">${NOTICE[id]}</p>\n` + inner;
   // Ghi chú cạnh ô tải ảnh: bản này gửi ảnh cho Claude, không phải Gemini.
-  inner = inner.replace('Ảnh được gửi đến Google Gemini để phân tích', 'Ảnh được gửi đến Claude để phân tích');
+  inner = inner.replace('Ảnh được gửi đến dịch vụ AI (Google Gemini, hoặc Groq, Cloudflare khi Gemini bận) để phân tích', 'Ảnh được gửi đến Claude để phân tích');
   return `<div data-page="${id}" data-title="${title}"${id === 'trang-chu' ? '' : ' hidden'}>\n${inner}\n</div>`;
 }).join('\n');
 body = body.slice(0, mainA) + '\n' + sections + '\n' + body.slice(mainB);

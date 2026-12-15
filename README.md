@@ -1,6 +1,6 @@
 # PetSight AI
 
-Một project Node duy nhất: Express phục vụ các trang (`views/`), tệp tĩnh (`public/`) và API `/api/*`. AI chính là Google Gemini.
+Một project Node duy nhất: Express phục vụ các trang (`views/`), tệp tĩnh (`public/`) và API `/api/*`. AI chính là Google Gemini, dự phòng là Groq rồi Cloudflare Workers AI (đều không bắt buộc).
 
 ## Chạy thử
 ```bash
@@ -14,8 +14,10 @@ Triển khai: `npm start` (tự build CSS rút gọn rồi chạy server). Đặ
 
 ## Cấu trúc
 - `server.js` — Express, giới hạn tần suất, kiểm tra ảnh, các route trang, sitemap.xml, robots.txt, trang 404
-- `lib/ai.js` — chọn nhà cung cấp AI (Gemini; Claude chỉ là dự phòng khi không có khoá Gemini)
+- `lib/ai.js` — chọn nhà cung cấp AI (Gemini trước, rồi Groq, rồi Cloudflare khi lỗi hoặc hết lượt; Claude chỉ khi không có khoá Gemini)
 - `lib/gemini.js` — gọi Gemini `generateContent`, ép kết quả theo JSON schema
+- `lib/groq.js` — dự phòng: gọi Groq với cùng prompt và schema, bật bằng `GROQ_API_KEY`
+- `lib/cloudflare.js` — dự phòng cuối: Gemma 4 trên Cloudflare, bật bằng `CLOUDFLARE_ACCOUNT_ID` và `CLOUDFLARE_API_TOKEN`
 - `lib/triage.js`, `lib/nutrition.js` — prompt, schema và kiểm tra kết quả
 - `lib/db.js` — SQLite (`node:sqlite`, có sẵn trong Node), tệp `data/petsight.db` (đổi bằng `DB_FILE`)
 - `lib/auth.js` — mật khẩu scrypt, phiên đăng nhập bằng cookie HttpOnly (DB chỉ lưu mã băm của token)

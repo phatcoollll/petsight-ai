@@ -22,7 +22,7 @@ const URGENT = '<div class="urgent mt-6" role="alert">'
 // Mục khớp nhất trong thư viện bệnh (lib/conditions.js). Báo cáo cũ chưa có trường này thì không hiện gì.
 const CONFIDENCE = { cao:'Cao', vua:'Vừa', thap:'Thấp' };
 function conditionHTML(r){
-  if(!('conditionId' in r)) return '';
+  if(!('conditionId' in r) || r.imageStatus === 'binh-thuong' || isUnclear(r)) return '';
   const c = r.condition;
   if(!c) return '<div class="py-6 border-t border-line"><h2 class="t-h3 mb-1">Đối chiếu thư viện bệnh</h2>'
     + '<p class="ink-soft measure">Ảnh chưa khớp rõ với mục nào trong thư viện bệnh thường gặp. Hãy làm theo hướng dẫn bên dưới và hỏi bác sĩ thú y nếu bạn lo lắng.</p>'
@@ -41,7 +41,10 @@ function conditionHTML(r){
     + '</div>';
 }
 
-export const levelColor = (lv)=>(LEVEL[lv] || LEVEL.amber).color;
+// Ảnh không đủ rõ và không có gì đáng lo trong ghi chú: hiện màu xám, không hiện Xanh (dễ hiểu nhầm là bé khỏe).
+const NEUTRAL = { color:'var(--ink-soft)', soft:'var(--brand-soft)' };
+export const isUnclear = (r)=>r.imageStatus === 'khong-ro' && r.level === 'good';
+export const levelColor = (lv, imageStatus)=>(isUnclear({ level:lv, imageStatus }) ? NEUTRAL : LEVEL[lv] || LEVEL.amber).color;
 
 export function fmtDateTime(ms){
   return new Date(ms).toLocaleString('vi-VN', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric' });
@@ -49,7 +52,8 @@ export function fmtDateTime(ms){
 
 /** r: kết quả từ /api/analyze; input: { name, breed, age, duration }; createdAt: ms; imgSrc: URL ảnh hoặc '' */
 export function reportHTML({ r, input, createdAt, imgSrc }){
-  const L = LEVEL[r.level] || LEVEL.amber;
+  const unclear = isUnclear(r), calm = unclear || (r.imageStatus === 'binh-thuong' && r.level === 'good'); // calm: không có gì cần xử trí
+  const L = unclear ? NEUTRAL : LEVEL[r.level] || LEVEL.amber;
   const who = [input.name || 'Thú cưng', input.breed, input.age].filter(Boolean).map(esc).join(', ');
   const li = (arr, fn)=>arr.map(fn).join('');
   return ''
@@ -71,17 +75,18 @@ export function reportHTML({ r, input, createdAt, imgSrc }){
 
     + conditionHTML(r)
 
-    + '<div class="py-6 border-t border-line"><h2 class="t-h3 mb-1">Nguyên nhân có thể gặp</h2><p class="text-sm ink-soft mb-3">Chỉ là khả năng để bạn trao đổi với bác sĩ, không phải kết luận.</p>'
-    +   '<ul class="space-y-1.5 list-disc pl-5">' + li(r.causes, c=>'<li>' + esc(c) + '</li>') + '</ul></div>'
+    + (!r.causes.length ? '' : '<div class="py-6 border-t border-line"><h2 class="t-h3 mb-1">Nguyên nhân có thể gặp</h2><p class="text-sm ink-soft mb-3">Chỉ là khả năng để bạn trao đổi với bác sĩ, không phải kết luận.</p>'
+    +   '<ul class="space-y-1.5 list-disc pl-5">' + li(r.causes, c=>'<li>' + esc(c) + '</li>') + '</ul></div>')
 
-    + '<div class="py-6 border-t border-line"><h2 class="t-h3 mb-3">Việc nên làm tại nhà, theo thứ tự</h2><ol class="space-y-3 measure">'
+    + '<div class="py-6 border-t border-line"><h2 class="t-h3 mb-3">' + (unclear ? 'Cách chụp lại cho rõ' : calm ? 'Chăm sóc bé hằng ngày' : 'Việc nên làm tại nhà, theo thứ tự') + '</h2><ol class="space-y-3 measure">'
     +   li(r.steps, (x,i)=>'<li class="flex gap-3"><span class="serif font-medium brand-text shrink-0 w-5">' + (i+1) + '.</span><span>' + esc(x) + '</span></li>') + '</ol></div>'
 
-    + '<div class="py-6 border-t border-line"><h2 class="t-h3 mb-3">Những điều không nên làm</h2><ul class="space-y-2.5 measure">'
-    +   li(r.avoid, x=>'<li class="flex gap-3"><span class="font-semibold shrink-0 w-5" style="color:var(--danger)" aria-hidden="true">×</span><span>' + esc(x) + '</span></li>') + '</ul></div>'
+    + (!r.avoid.length ? '' : '<div class="py-6 border-t border-line"><h2 class="t-h3 mb-3">Những điều không nên làm</h2><ul class="space-y-2.5 measure">'
+    +   li(r.avoid, x=>'<li class="flex gap-3"><span class="font-semibold shrink-0 w-5" style="color:var(--danger)" aria-hidden="true">×</span><span>' + esc(x) + '</span></li>') + '</ul></div>')
 
     + '<div class="next-step rounded-md p-6 brand-bg mt-2"><h2 class="serif text-xl mb-2">Bước tiếp theo</h2><p class="mb-5 opacity-95 measure">' + esc(r.nextStep) + '</p>'
-    +   '<a href="/suc-khoe?muc=phong-kham" class="btn no-print" style="background:var(--surface); color:var(--brand);">Tìm phòng khám gần bạn</a></div>';
+    +   (calm ? '<a href="/chan-doan" class="btn no-print" style="background:var(--surface); color:var(--brand);">Phân tích ảnh khác</a></div>'
+      : '<a href="/suc-khoe?muc=phong-kham" class="btn no-print" style="background:var(--surface); color:var(--brand);">Tìm phòng khám gần bạn</a></div>');
 }
 
 export const REPORT_DISCLAIMER = '<p class="text-sm ink-soft mt-8">Báo cáo do AI tạo để tham khảo, không phải kết luận y khoa và không thay thế việc thăm khám trực tiếp của bác sĩ thú y.</p>';

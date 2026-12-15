@@ -2,7 +2,7 @@
   <div class="ph-inner max-w-5xl mx-auto px-5">
     <div>
       <h1 class="ph-title">Chính sách quyền riêng tư</h1>
-      <p class="ph-lead">Cập nhật lần cuối: 23/11/2026</p>
+      <p class="ph-lead">Cập nhật lần cuối: 11/12/2026</p>
     </div>
     <div class="ph-art" aria-hidden="true"><div class="stickers"><span class="c-sky"><svg><use href="#i-shield"/></svg></span><span class="c-mango"><svg><use href="#i-paw"/></svg></span><span class="c-lilac"><svg><use href="#i-doc"/></svg></span></div></div>
   </div>
@@ -15,10 +15,12 @@
 
     <h2>Ảnh bạn tải lên</h2>
     <ul>
-      <li>Ảnh được thu nhỏ ngay trên thiết bị của bạn, sau đó gửi qua máy chủ PetSight đến dịch vụ Google Gemini (Google) để phân tích.</li>
+      <li>Ảnh được thu nhỏ ngay trên thiết bị của bạn, sau đó gửi qua máy chủ PetSight đến dịch vụ Google Gemini (Google) để phân tích. Khi Gemini quá tải hoặc hết lượt, ảnh được gửi đến dịch vụ Groq (Groq, Hoa Kỳ) để thay thế; nếu Groq cũng không trả lời được, ảnh được gửi đến Workers AI (Cloudflare, Hoa Kỳ).</li>
       <li>Máy chủ PetSight chỉ giữ ảnh gốc trong bộ nhớ trong lúc xử lý, không ghi ảnh gốc xuống ổ đĩa.</li>
       <li>Nếu bạn đã đăng nhập và bấm "Lưu vào lịch sử" với lựa chọn "Lưu kèm ảnh thu nhỏ", một ảnh nhỏ (cạnh dài 320px) được lưu cùng báo cáo trong tài khoản của bạn. Bỏ chọn ô này nếu không muốn lưu ảnh.</li>
       <li>Google xử lý ảnh theo điều khoản dịch vụ Gemini API. Hiện PetSight đang dùng gói miễn phí (free tier) của Gemini API. Với gói miễn phí, Google có thể dùng nội dung được gửi lên, kể cả ảnh và thông tin thú cưng, để cải thiện sản phẩm của Google, và nhân viên của Google có thể xem nội dung đó.</li>
+      <li>Với Groq, theo chính sách của họ: mặc định không lưu nội dung được gửi lên và không dùng nội dung đó để huấn luyện AI. Groq có thể tạm giữ nội dung tối đa 30 ngày khi cần xử lý lỗi hoặc điều tra lạm dụng, trên máy chủ tại Hoa Kỳ.</li>
+      <li>Với Cloudflare Workers AI, theo chính sách của họ: nội dung chỉ được xử lý trong thời gian cần để trả kết quả, không được lưu lại và không được dùng để huấn luyện AI.</li>
       <li>Vì vậy, đừng tải ảnh có khuôn mặt người, giấy tờ hoặc thông tin cá nhân khác.</li>
     </ul>
 
